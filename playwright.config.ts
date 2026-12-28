@@ -1,0 +1,30 @@
+import { defineConfig } from '@playwright/test'
+
+// Parallel worktrees: E2E_PORT=4301 npm run test:e2e
+// Shards side by side must share one build (and tell Vite that several servers are meant): npm run build, then E2E_BUILT=1 E2E_PORT=4301 npx playwright test --shard=1/3
+const port = Number(process.env.E2E_PORT ?? 4173)
+
+export default defineConfig({
+  testDir: 'e2e',
+  fullyParallel: true,
+  workers: 4,
+  forbidOnly: !!process.env.CI,
+  reporter: [['list']],
+  use: {
+    baseURL: `http://127.0.0.1:${port}`,
+    channel: 'chrome',
+    viewport: { width: 1024, height: 768 },
+    trace: 'retain-on-failure',
+  },
+  projects: [
+    { name: 'mouse' },
+    { name: 'touch', use: { hasTouch: true, isMobile: true, deviceScaleFactor: 2 } },
+  ],
+  webServer: {
+    // Tests run against the real build, which is what the iPad gets.
+    command: `${process.env.E2E_BUILT ? '' : 'npm run build && '}npx vite preview --port ${port} --strictPort${process.env.E2E_BUILT ? ' --bypass-lock' : ''}`,
+    port,
+    reuseExistingServer: false,
+    timeout: 120_000,
+  },
+})

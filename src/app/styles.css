@@ -1,0 +1,521 @@
+/* The floor is Safari 14.0: no flex gap, inset, aspect-ratio, dvh, :focus-visible or separate translate/scale.
+   scripts/check-compat.mjs checks the built file. */
+:root {
+  --night: #27395c;
+  --dusk: #5d7ba6;
+  --haze: #b9c9dd;
+  --snow: #f6f1e7;
+  --pine: #2f5d50;
+  --honey: #f0b75a;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+html,
+body {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: var(--night);
+  color: var(--night);
+  font-family: Andika, sans-serif;
+  touch-action: none;
+  -webkit-text-size-adjust: 100%;
+}
+
+/* On the Home Screen with a see-through status bar, old iPadOS can work out 100% as the screen less the bar, which
+   leaves a strip at the bottom. There, 100vh is the whole screen. Never in a Safari tab, where it can be too tall. */
+html[data-standalone],
+html[data-standalone] body {
+  min-height: 100vh;
+}
+
+/* The stage */
+.stage,
+.stage-dim,
+.layer,
+.grain,
+.curtain,
+.snowfall {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+.stage {
+  overflow: hidden;
+  touch-action: none;
+}
+.layer {
+  display: block;
+  font-family: Andika, sans-serif;
+}
+/* Its own layer, so moving things in front never cause it to be drawn again. */
+.layer-still,
+.stage-dim {
+  pointer-events: none;
+  transform: translateZ(0);
+}
+.stage-dim {
+  background: #16223a;
+  transition: opacity 600ms ease-out;
+}
+.grain {
+  background-image: var(--grain);
+  background-size: 256px 256px;
+  pointer-events: none;
+  transform: translateZ(0);
+}
+.curtain {
+  background: var(--night);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 420ms ease-out;
+  transform: translateZ(0);
+}
+.curtain[data-shut] {
+  opacity: 1;
+  pointer-events: auto;
+  transition-duration: 300ms;
+}
+
+/* Things on the stage */
+.tappable {
+  cursor: pointer;
+}
+[data-tap]:focus {
+  outline: none;
+}
+/* :focus-visible needs Safari 15.4, so core/page.ts marks when the keyboard is in use. */
+[data-keyboard] [data-tap]:focus {
+  outline: 4px solid var(--honey);
+}
+.piece {
+  transition: transform 260ms ease-out;
+}
+.fade {
+  transition: opacity 500ms ease-out;
+}
+.pip-lean,
+.pip-wing {
+  transition: transform 420ms ease-out;
+}
+@keyframes reach {
+  from {
+    transform: rotate(64deg);
+  }
+}
+.pip-point {
+  animation: reach 420ms ease-out;
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+  }
+}
+.arrive {
+  animation: arrive 500ms ease-out;
+}
+
+/* Pictures that move as one. A layer each, only as big as the drawing. */
+.cutout-place {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.cutout {
+  position: absolute;
+  transform: translateZ(0);
+  will-change: transform;
+}
+.cutout > .layer {
+  overflow: visible;
+}
+@keyframes bob {
+  from {
+    transform: translate3d(0, -1.2%, 0) rotate(-1.4deg);
+  }
+  to {
+    transform: translate3d(0, 1.2%, 0) rotate(1.4deg);
+  }
+}
+.afloat > .layer {
+  transform-origin: 46% 88%;
+  animation: bob 2600ms ease-in-out infinite alternate;
+}
+@keyframes settle {
+  from {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  50% {
+    transform: translate3d(0.3em, 2.2em, 0) rotate(100deg);
+  }
+  85% {
+    opacity: 1;
+  }
+  to {
+    transform: translate3d(-0.1em, 4.3em, 0) rotate(220deg);
+    opacity: 0;
+  }
+}
+.weather {
+  position: absolute;
+  top: 12%;
+  left: 0;
+  width: 100%;
+  height: 0;
+}
+.weather i {
+  position: absolute;
+  top: 0;
+  width: 0.12em;
+  height: 0.12em;
+  border-radius: 48% 52% 55% 45%;
+  background: var(--snow);
+  opacity: 0;
+  animation: settle linear infinite;
+}
+.weather-leaves i {
+  width: 0.22em;
+  height: 0.16em;
+  border-radius: 0 75% 0 75%;
+  background: var(--honey);
+}
+.weather-leaves i:nth-child(2n) {
+  background: #c9612f;
+}
+
+/* Corner buttons */
+.corner {
+  position: absolute;
+  top: 10px;
+  top: calc(10px + env(safe-area-inset-top));
+  z-index: 2;
+  width: 104px;
+  height: 104px;
+  padding: 8px;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  touch-action: none;
+}
+.corner svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  transition: transform 160ms ease-out;
+}
+.corner[data-pressed] svg {
+  transform: scale(0.93);
+}
+.corner-left {
+  left: 10px;
+  left: calc(10px + env(safe-area-inset-left));
+}
+.corner-right {
+  right: 10px;
+  right: calc(10px + env(safe-area-inset-right));
+}
+@media (max-width: 600px), (max-height: 500px) {
+  .corner {
+    width: 72px;
+    height: 72px;
+    padding: 6px;
+  }
+}
+
+/* The grown-ups' way in: there if you look for it */
+.hold {
+  width: 64px;
+  height: 64px;
+  padding: 8px;
+}
+.hold-paper {
+  fill: var(--dusk);
+  opacity: 0.45;
+}
+.hold-mark {
+  fill: var(--haze);
+  opacity: 0.8;
+}
+.hold-ring {
+  fill: none;
+  stroke: var(--snow);
+  stroke-width: 6;
+  stroke-dasharray: 240;
+  stroke-dashoffset: 240;
+  transform: rotate(-90deg);
+}
+.hold[data-holding] .hold-ring {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 3000ms linear;
+}
+
+.hold-note {
+  position: absolute;
+  top: 24px;
+  top: calc(24px + env(safe-area-inset-top));
+  left: 84px;
+  left: calc(84px + env(safe-area-inset-left));
+  z-index: 2;
+  margin: 0;
+  padding: 5px 14px;
+  border-radius: 9px 11px 10px 8px;
+  background: var(--night);
+  color: var(--haze);
+  font-size: 16px;
+  opacity: 0;
+  pointer-events: none;
+}
+.hold-note[data-shown] {
+  opacity: 0.85;
+  animation: arrive 400ms ease-out;
+}
+
+/* In a world, the way back to the start page has the corner, and the gate sits next to it. */
+.hold.beside {
+  left: 122px;
+  left: calc(122px + env(safe-area-inset-left));
+}
+.hold-note.beside {
+  left: 196px;
+  left: calc(196px + env(safe-area-inset-left));
+}
+@media (max-width: 600px), (max-height: 500px) {
+  .hold.beside {
+    left: 86px;
+    left: calc(86px + env(safe-area-inset-left));
+  }
+  .hold-note.beside {
+    top: 86px;
+    top: calc(86px + env(safe-area-inset-top));
+    left: 12px;
+    left: calc(12px + env(safe-area-inset-left));
+  }
+}
+
+/* Snow */
+@keyframes fall {
+  from {
+    transform: translate3d(0, -4vh, 0);
+  }
+  50% {
+    transform: translate3d(3vw, 50vh, 0);
+  }
+  to {
+    transform: translate3d(-1vw, 104vh, 0);
+  }
+}
+.snowfall {
+  overflow: hidden;
+  pointer-events: none;
+}
+.snowfall i {
+  position: absolute;
+  top: 0;
+  border-radius: 48% 52% 55% 45%;
+  background: var(--snow);
+  opacity: 0.6;
+  animation: fall linear infinite;
+  will-change: transform;
+}
+
+/* The grown-ups' page */
+.grownups {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 3;
+  width: 100%;
+  height: 100%;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  background: rgba(22, 34, 58, 0.72);
+  touch-action: pan-y;
+  animation: arrive 300ms ease-out;
+}
+.sheet {
+  width: 600px;
+  max-width: calc(100% - 32px);
+  margin: 32px auto;
+  padding: 32px 40px;
+  border-radius: 14px 18px 13px 20px;
+  background: var(--snow);
+  box-shadow: 6px 10px 0 rgba(22, 34, 58, 0.16), 12px 18px 0 rgba(22, 34, 58, 0.1);
+  font-size: 18px;
+  line-height: 1.45;
+}
+.sheet h1 {
+  margin: 0 0 8px;
+  font-size: 30px;
+}
+.sheet h2 {
+  margin: 0 0 10px;
+  font-size: 20px;
+}
+.sheet section {
+  padding: 18px 0;
+  border-top: 2px solid rgba(185, 201, 221, 0.6);
+}
+.sheet h1 + section {
+  border-top: 0;
+}
+.sheet p {
+  margin: 8px 0;
+}
+.sheet .note {
+  color: #4c5f82;
+  font-size: 16px;
+}
+.sheet dl,
+.sheet dd {
+  margin: 0;
+}
+.sheet dt {
+  font-weight: 700;
+}
+.sheet dl div {
+  margin-bottom: 10px;
+}
+.sheet button {
+  min-height: 48px;
+  border: 0;
+  border-radius: 10px 12px 9px 13px;
+  background: rgba(185, 201, 221, 0.55);
+  color: var(--night);
+  font: inherit;
+  cursor: pointer;
+}
+.sheet button:focus {
+  outline: 3px solid var(--dusk);
+  outline-offset: 2px;
+}
+.sheet input {
+  width: 100%;
+  height: 52px;
+  padding: 0 16px;
+  border: 2px solid var(--haze);
+  border-radius: 10px 12px 9px 13px;
+  background: #fff;
+  color: var(--night);
+  font: inherit;
+  font-size: 22px;
+  /* Old Safari can't type into a field that can't be selected. */
+  -webkit-user-select: text;
+  user-select: text;
+}
+.sheet input:focus {
+  border-color: var(--dusk);
+  outline: none;
+}
+.sheet .wide {
+  width: 100%;
+  background: var(--pine);
+  color: var(--snow);
+}
+.sheet .plain {
+  margin: 0 10px 0 0;
+  padding: 0 18px;
+}
+.sheet .switch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  margin-bottom: 10px;
+  padding: 0 8px 0 18px;
+  background: none;
+  text-align: left;
+}
+.sheet .switch i {
+  width: 76px;
+  padding: 7px 0;
+  border-radius: 9px 11px 10px 8px;
+  background: rgba(185, 201, 221, 0.55);
+  font-style: normal;
+  text-align: center;
+}
+.sheet .switch[aria-checked='true'] i {
+  background: var(--honey);
+}
+.choices {
+  display: flex;
+  margin: 0 -4px;
+}
+.choices button {
+  flex: 1;
+  margin: 0 4px;
+  padding: 0 4px;
+}
+.choices button[aria-checked='true'] {
+  background: var(--honey);
+  font-weight: 700;
+}
+.gate {
+  text-align: center;
+}
+.gate .question {
+  font-size: 26px;
+}
+.gate .typed {
+  min-height: 44px;
+  font-size: 30px;
+  font-weight: 700;
+}
+.keys {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  max-width: 400px;
+  margin: 0 auto 20px;
+}
+.keys button {
+  width: 64px;
+  height: 60px;
+  margin: 6px;
+  font-size: 24px;
+}
+@media (max-width: 600px) {
+  .sheet {
+    padding: 22px 20px;
+  }
+  .choices {
+    flex-wrap: wrap;
+  }
+  .choices button {
+    flex: 1 0 28%;
+    margin: 4px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .afloat > .layer,
+  .pip-point {
+    animation: none;
+  }
+  .piece,
+  .pip-lean,
+  .pip-wing,
+  .corner svg {
+    transition: none;
+  }
+}

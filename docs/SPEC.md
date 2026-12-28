@@ -1,0 +1,218 @@
+# Paper Islands: spec
+
+The guide for every session that works here. If code and spec disagree, fix one of them; don't leave the gap.
+
+## What this is
+
+A small website of calm, polished browser games for young children who can't read yet, usually with a parent alongside. "She" below is whoever is playing. Christmas comes first; other seasons and themes can follow. It is a gift, not a product: nobody is trying to grow, retain or measure anything.
+
+**It succeeds if** she can play without being told how, she can stop without a fuss, and a parent is happy to sit next to it.
+
+## Priorities, in order
+
+When two of these conflict, the higher one wins. Fun moved up after the first playtest, which found the quiet games too basic.
+
+1. **Kind.** Nothing punishes her. A setback costs a moment, never her progress.
+2. **Fun for her.** She is a capable child, not a toddler. Give her something to do, get better at, discover and laugh about. If it would suit a child still learning shapes, it is too young.
+3. **Clear without words.** She can't read, and the voice can't be relied on. Simple controls, and goals she understands by looking.
+4. **Easy to stop.** Every game reaches a real ending in 2 to 5 minutes.
+5. **Beautiful.** It should look like a picture book someone cared about.
+6. **Lively, not overwhelming.** Energy and surprise are welcome. Flashing, noise and frantic pace are not.
+7. **Useful.** Learning is a nice-to-have. Never trade fun for it.
+
+"Rules for calm" describes the Christmas Village. Livelier worlds may move and sound more, within point 6.
+
+## Rules for play
+
+- **No fail state.** A wrong placement drifts back softly, with no buzzer, cross, red flash or sad face. Pip never says "no" or "wrong". Something that would really go in, goes in: a small present rests loosely in a bigger space until it, or the space's owner, goes home.
+- **No reading needed.** Each instruction is shown (a ghost hand demonstrates it) and spoken. Text is only for the parent, or is itself the thing being learned (numerals, letters).
+- **Tap and drag only.** Everything draggable also works as tap-to-pick-up, tap-to-put-down. No double tap, pinch, long press or swipe.
+- **Big and forgiving.** Interactive targets are at least 160 stage units (about 2 cm on a 9.7-inch iPad, see Technical) with generous snapping. Only the first pointer on something playable counts, so a resting palm does nothing. The one exception is the bells, which ring under both hands. Pieces already placed may be smaller where they would otherwise overlap.
+- **Answer the touch at once.** Things respond on touch-down. Keep targets above y = 920: wrists rest on the bottom edge. (The start page's sea is the exception: it answers everywhere, and islands take a second finger.) Any mouse button counts as a press, and there is no right-click menu.
+- **Pip repeats it.** Touching Pip says and shows the current step again.
+- **Hints come from waiting, not mistakes.** After about 8 idle seconds, the useful object gives a small glow. After about 16, the ghost hand shows the move. Then quiet: no nagging. The one hint that doesn't wait is the way to the ending: once she has done plenty, Pip points it out once, even if she's busy.
+- **Difficulty adapts silently.** Start easy. Stretch a little after success, ease off after a struggle: what follows something hard is never harder. Never show a level.
+- **Her work is kept.** What she makes appears somewhere in the hub.
+
+## Rules for calm
+
+- One focal movement at a time. Ambient motion (snow, twinkle) is slow, sparse and low contrast, with cycles over 4 seconds. It belongs to the hub and to endings: scenes stay still while she is doing something.
+- Transitions take 300 to 600 ms and ease out. No flashing, screen shake, confetti cannon or zoom punches.
+- Sound is soft, short and answers something she did. No looping background music. Peak level is capped in code.
+- Success is a warm, small moment: a chime, a glow, Pip hops once. The same size every time.
+- `prefers-reduced-motion` removes ambient motion entirely.
+
+## Never
+
+Scores, stars, coins, streaks, levels, unlocks, collections to complete, daily rewards or advent-style "come back tomorrow". Timers she can see. Random or surprise rewards. Autoplay into another game. A character who is sad when she leaves. Praise for being clever ("You did it" is fine, "You're so smart" isn't). Ads, analytics, accounts, external links, third-party requests of any kind.
+
+## Ending
+
+- **The ending always arrives, even if she never pauses**, and never by interrupting or hurrying her. Open-ended games run out gently instead. *Trim the Tree:* at 15 decorations (or 3, once playtime is up) Pip points to the switch once; from then on the board isn't refilled past 24 in all, so it empties and only the lights are left. *Snowy Bells:* at 40 rings (or 5, once playtime is up) the rope is down and Pip points to it once; 40 rings later the bells ring themselves down at her next pause of about 2.5 seconds, or join in with her after another 40. A tune in progress always finishes first.
+- Every game has a finished picture and a wind-down line, then two equal choices: again, or home. Nothing is pre-selected and nothing advances by itself. The line can point to something off-screen ("Shall we look at the real tree?").
+- Coming home is a stopping point, so Pip suggests a game only on the first visit to the hub, not after each game.
+- **Playtime** (parent setting: off, 10, 15, 20 or 30 minutes; default 20). When it is reached, the current round finishes normally. Then the start page and the hub turn to evening, Pip is asleep, and nothing opens, with only a warm window here and there, until a parent wakes it through the grown-ups' gate (held for 3 seconds; a short tap says so). It never interrupts a round, and there is **no advance warning**: a small study found two-minute warnings made stopping harder than a natural break did. Once time is up, the ending offers home only, because "again" would make the limit meaningless. The count covers time on screen, starts afresh after an hour away (unless time was already up), and restarts when the setting is changed.
+
+## Art direction
+
+**Cut-paper storybook, late on a winter afternoon.** Layered paper shapes with soft shadows, a faint paper grain, slightly imperfect curves. No outlines, gloss, emoji, stock icons or glossy gradients. Light is the one thing that may be soft: a lamp, the moon or a lit tree casts a still, warm pool that fades to nothing (`Halo`), never a hard-edged disc. Light falls from the upper left; warm windows against cool snow do most of the work. Night is moonlight, not a grey sheet: snow turns blue, windows stay warm (`night`).
+
+| Token | Hex | Use |
+|---|---|---|
+| night | `#27395c` | deep sky, darkest text |
+| dusk | `#5d7ba6` | sky, far hills |
+| haze | `#b9c9dd` | distance, snow shadow |
+| snow | `#f6f1e7` | snow, paper, cards |
+| pine | `#2f5d50` | trees |
+| moss | `#7fa08a` | soft greens |
+| berry | `#b8443f` | the accent: use sparingly |
+| honey | `#f0b75a` | light, windows, hints |
+| ginger | `#b87333` | wood, biscuit |
+| plum | `#6b4a6b` | shade, contrast |
+
+Colour is never the only cue: pair it with shape or pattern.
+
+Type: **Andika** (SIL Open Font License, made for early readers), self-hosted.
+
+**Pip** is a small round robin: the guide in every game. Pip watches, tilts, hops and points. Pip never talks over play and never fills the screen.
+
+## Copyright
+
+Everything is original or in the public domain: art drawn in code, sound synthesised in code. No characters, names, logos, lookalikes, art or audio from films, TV, toys or other games.
+
+- **Fine:** Father Christmas in general, reindeer in general, gingerbread, snowmen, robins, nativity stories.
+- **Not fine:** Rudolph and Frosty (character and song), Elf on the Shelf, The Snowman, The Grinch, anything Disney, Paw Patrol, Bluey, Peppa.
+- **Tunes in the public domain:** Jingle Bells (1857), Twinkle Twinkle, Silent Night, Deck the Halls, We Wish You a Merry Christmas. Write the notes as data and use our own arrangement.
+
+## Worlds
+
+The site is a set of worlds. It opens on a **start page** where she picks one; each world has its own place, look and games.
+
+| World | What it is | Status |
+|---|---|---|
+| **Christmas Village** (`christmas`) | The snowy hub and its four quiet games | built |
+| **Acorn Wood** (`acorn-wood`) | A running and jumping adventure with Hazel the squirrel | built |
+
+- **The start page is an invitation to set off, not a menu.** Each world is a paper island in a sea at sundown, with its own weather. She touches one: it springs up, and Pip sails there in a boat with her name on the sail (a star until a grown-up types one). Touch the sea and a fish leaps. It says nothing aloud and needs no words or sound: the first time, Pip's hand shows the touch.
+- It is livelier than the village: a rocking boat and a few falling flakes and leaves. With reduced motion all of that is still, and a touched world opens at once.
+- No locked or "coming soon" worlds: one with nothing to play isn't there.
+- **Finding the way back:** home leads from a game to its world, and from a world to the start page. A world that is a single game leads straight back. The house means the world's hub and the little boat means the start page, wherever they appear.
+- Every world has a way back to the start page, and the grown-ups' gate, sound and playtime work the same in all of them. When playtime is up, every world is asleep.
+- What she has made or saved in a world survives changes to the others.
+
+### Acorn Wood
+
+The first games were a bit basic for a child who wants more to do. This world is for more to do: somewhere to explore, a character to control, and a skill that improves with practice.
+
+**Hazel** is a small red squirrel with a big tail and a leaf she glides with. She runs, jumps, and floats down when jump is held. She crosses the wood from left to right, picks up acorns, helps friends she meets, and plants an acorn at the end, which grows into a tree that stays.
+
+- **Nothing hurts her.** No enemies, lives, damage or game over. Falling in a stream means a lily pad or a bubble carries her back to where she jumped, in under two seconds.
+- **Creatures are toys and helpers:** a snail to bounce on, a mole who opens a tunnel, a bird who gives a lift.
+- **Acorns** are things to find and plant, with nothing to buy and no "you missed some". Three golden ones are hidden on each path and shown as pictures on the map: the one exception to "no collections", because looking for secrets is the fun of a world like this.
+- **Playful obstacles** push back without harm: a rolling conker bumps her a step, a gust blows her sideways. Each path builds to a satisfying finale.
+- **Two kinds of player:** the main route suits a beginner; the high routes reward skill, and may suit a grown-up.
+- **Controls:** big left and right pads for one thumb and a jump pad for the other, held together. Arrow keys and space on a laptop.
+- **Help is built in:** she steps up small ledges by herself, jumps forgive being early or late, and gaps are narrower than they look. After several falls at one spot, the wood quietly adds a stepping stone.
+- **Each path takes 2 to 4 minutes** and ends at a real stopping place.
+- It moves more than the quiet games, but stays calm: a lively but comfortable running speed, a smooth camera, no flashing, and no music unless a parent turns it on.
+
+**Where earlier rules bend for this world only:** more than one finger at a time, holding a pad down, movement during play, and timing a jump. Everything else applies, including all of "Never".
+
+**Ours, not Nintendo's.** The genre is free to use; its characters and look are not. No plumbers, red caps or moustaches, mushrooms, question-mark blocks, coins, green pipes, turtles, flagpoles, castles or princesses, and no copied levels, sounds or tunes.
+
+## The Christmas set
+
+The hub is a snowy village at dusk. Each game is a building with a lit window that shows what's inside.
+
+| Game | What she does | What's underneath | Status |
+|---|---|---|---|
+| **Trim the Tree** (cottage) | Hangs decorations wherever she likes, then switches on the lights. Her tree then stands in the village. | Fine motor, choice, making something | built |
+| **Gingerbread Bakery** (bakery) | Puts the number of buttons a visitor asks for on a biscuit. Each is counted aloud as it lands. | Counting objects, one number per thing, dots and numerals 1 to 5, later to 10 | built |
+| **Pack the Sleigh** (barn) | Fits presents into matching spaces in the sleigh, then waves it off. | Shape, size, turning things in your mind | built |
+| **Snowy Bells** (chapel) | Rings eight bells freely, or follows the glowing bell to play a carol at her own speed. | Pitch, sequence, listening | built |
+
+### Later ideas
+
+- **Star Pictures:** join the stars in number order. Good for numerals; needs very forgiving drawing.
+- **Snowman Builder:** roll, stack, dress. Close to Trim the Tree, so wait until there's a new twist.
+- **Robin Hide and Seek:** look closely at a quiet scene. A strong candidate, but costs the most in art.
+- **Mitten Pairs:** four to six pairs, all face up at first, matched by pattern.
+- **First Sounds:** put things in the stocking that starts with the same sound. Needs a good human voice, so it waits for recordings.
+
+### Considered and dropped
+
+- **Catching falling presents, races, whack-a-mole:** speed and reaction are the opposite of calm.
+- **Digital advent calendar:** the hook is the daily return.
+- **Sticker book rewards:** turns play into payment.
+- **Endless colouring in:** paper does it better.
+
+## Voice
+
+**Don't lean on it.** Browser voices on old iPads are poor. Until lines are recorded properly, every game must make complete sense in silence, and new games should have almost no speech.
+
+Short, warm British English, present tense, under eight words where possible: "Shall we hang one up?"
+
+- v1 uses the browser's speech with a UK voice that runs **on the device** only. With none available, it stays silent and the visual demonstrations carry the game.
+- Every line has a stable id in one catalogue, so recordings can replace it without touching a game. Each game keeps its lines in its own `lines.ts`, and `defineLines` adds them to the catalogue.
+- **Planned:** each line generated once with a good voice and shipped as an audio file. The site itself never calls a voice service.
+
+## Privacy
+
+Everything stays on the device in local storage. A parent can clear it: that removes what she made and puts every game back to its easiest, and leaves the settings alone. No network requests after load. A child's first name can be typed in the grown-ups' area; it is saved on that device only (`src/core/name.ts`). **This repo is public: never put a real child's name, age, photo or playtest notes in code, docs, tests, commit messages or screenshots.**
+
+## Technical
+
+React 19, TypeScript (strict), Vite, npm. Vitest for logic, Playwright for behaviour. No game engine, no animation or UI library: add a dependency only if it clearly pays its way.
+
+- **Stage:** every scene is one SVG with a 1600 × 1000 viewBox, sized to fit; backgrounds bleed past the edges so there are no bars. 160 units is about 2 cm on a 9.7-inch iPad in landscape (this said 120 at first, which is 1.5 cm). The layers are separate SVGs, so still scenery isn't redrawn when something moves.
+- **Devices, in order:** an old iPad in landscape (see iPad), then a laptop with a mouse, then the iPad upright. Phones get a scaled but usable view.
+- **Structure**
+
+```
+src/config.ts            site title, defaults
+src/app/                 start page, finding worlds and games, routing (hash), grown-ups' area
+src/worlds/<id>/         meta.ts, Picture.tsx (its island), Home.tsx (its hub, if it has one)
+src/core/                stage, drag, hints, audio, voice, storage, game frame
+src/art/                 palette, Pip, buildings, shared props and scenery
+scripts/                 compatibility check, icons, screenshots
+src/games/<id>/          one folder per game: self-contained
+  index.tsx  meta.ts  lines.ts  logic.ts  logic.test.ts  art/
+  Keepsake.tsx           optional: what she made, standing in the village
+e2e/                     one spec per game, plus the start page and the hub
+```
+
+- Games are found automatically from `src/games/*/meta.ts`. A game imports from `core` and `art`, never from another game, so games can be built in parallel.
+- Worlds are found from `src/worlds/*/meta.ts` in the same way. Saved keys are never renamed: they hold what she has made on the iPad.
+- Rules of a game live in `logic.ts` as pure functions. Components draw state.
+- Smooth on an old tablet: animate only `transform` and `opacity`. No SVG filters or blend modes anywhere: shadows are stacked shapes, and the paper grain is one small tile painted at start-up.
+- Builds to static files that run from any host or sub-path.
+
+## iPad
+
+It must run well on an old iPad with iPadOS 14 or 15. **Safari 14.0 is the floor**, and every current browser must work too.
+
+- **Code:** built for Safari 14. Build targets convert syntax but don't add missing features, so three guards run: TypeScript only knows ES2020, ESLint checks browser APIs, and `npm run build` checks the finished JS and CSS. React 19 passes them.
+- **Speed:** assume a slow graphics chip, little memory and 1024 × 768. Still scenery goes in the still layers, and the moving layer stays light.
+- **Touch:** no page scroll, rubber band, pinch or double-tap zoom, text selection, long-press callout or tap highlight. These are stopped by hand, because Safari 14 lacks `overscroll-behavior`.
+- **A touched piece stays put in the page.** Old iOS may cancel a touch if its element is moved, so a dragged piece is shown as a copy on top and reordered only after it has settled.
+- **Sound:** Safari 14.0 has only the older `webkitAudioContext`, where `connect`, `resume` and `close` may return nothing: never chain them. Sound starts only from a touch, and comes back on the next touch after the iPad has been locked or the app switched. The mute switch may silence everything, so play must make sense with no sound.
+- **Upright:** a web page can't lock the iPad to landscape, so portrait must be usable, and the extra space above and below holds quiet, still scenery.
+- **Home Screen app:** opens full screen from its icon with a manifest, the Apple tags, an opaque 180 × 180 icon (`npm run icons`) and safe-area spacing. There the page is at least `100vh` tall, so the see-through status bar leaves no strip at the bottom (only the real iPad can confirm it). There's no back button there, so every screen has its own way home, and there are no links, which would open Safari.
+- **Later:** offline use through a service worker. GitHub Pages serves over HTTPS, so it's possible there.
+
+## Done means
+
+- Played start to finish by mouse and by emulated touch, with screenshots looked at, at 1024 × 768 first, then 1280 × 800 and 768 × 1024, plus a glance at 390 × 844.
+- Works muted, with no voice, and with reduced motion.
+- Leaving mid-game and coming back never breaks anything.
+- Typecheck, lint, build (with its Safari 14 check), unit and browser tests pass; no console errors.
+- Tried on the real iPad, with `docs/IPAD-CHECK.md`. Nothing here can stand in for that.
+- Read against "Rules for play", "Rules for calm" and "Never" line by line.
+- The real test is a child playing. What that teaches goes in here as a rule, without saying who played.
+
+## What playtests have taught us
+
+- If it would suit a child still learning shapes, it's too young. Being underestimated is duller than being stretched.
+- Pads and a jump button are learnable: one hand at a time first, then both. Don't simplify them.
+- Small, funny reactions to touch, such as leaping fish or a splash, are worth as much as goals. Put more of them in each new world.
+- Everything that looks touchable must answer, right to the edge of the screen.
