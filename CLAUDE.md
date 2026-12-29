@@ -6,6 +6,6 @@ Polished browser games for young children. **Read `docs/SPEC.md` before changing
 - `docs/RESEARCH.md`: the evidence behind the rules. `docs/BUILDING-A-GAME.md`: how to add a game with the shared pieces.
 - Look at what you make. Take screenshots, open them, and judge them as a picture book would be judged. Passing tests don't mean it looks good.
 - It must run on an old iPad: Safari 14.0 is the floor. See "iPad" in the spec.
-- Browser tests use the installed Google Chrome (`channel: 'chrome'`). Don't download browsers. They don't run in the deploy workflow, so run them before merging to `main`.
-- Work on a branch, never directly on `main`. Commit in small steps.
+- Browser tests use the installed Google Chrome (`channel: 'chrome'`). Don't download browsers. They run on every pull request, and must pass before it can merge.
+- Work on a branch and open a pull request: `main` accepts nothing else. Commit in small steps.
 - Saved keys are never renamed: they hold what a child has made.

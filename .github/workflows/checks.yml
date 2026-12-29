@@ -1,0 +1,59 @@
+name: Checks
+# Runs on every pull request, and again before every deploy (deploy.yml calls it).
+# The job names are required by the "Protect main" ruleset: rename them there too.
+on:
+  pull_request:
+  workflow_call:
+permissions:
+  contents: read
+concurrency:
+  group: checks-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+jobs:
+  code:
+    name: Lint, unit tests and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+  browser-shard:
+    name: Browser tests ${{ matrix.shard }}/3
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      # Uses the Google Chrome that GitHub's runners come with.
+      - run: npm run test:e2e -- --shard=${{ matrix.shard }}/3
+  browser:
+    # One name to require, however many shards there are.
+    name: Browser tests
+    needs: browser-shard
+    # Without this a failed shard would skip the job, and a skipped job counts as a pass.
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: test "$RESULT" = success
+        env:
+          RESULT: ${{ needs.browser-shard.result }}
