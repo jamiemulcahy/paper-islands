@@ -92,6 +92,7 @@ The site is a set of worlds. It opens on a **start page** where she picks one; e
 |---|---|---|
 | **Christmas Village** (`christmas`) | The snowy hub and its four quiet games | built |
 | **Acorn Wood** (`acorn-wood`) | A running and jumping adventure with Hazel the squirrel | built |
+| **The Baby House** (`baby-house`) | A doll's house with a baby to look after, and a game in every room | built |
 
 - **The start page is an invitation to set off, not a menu.** Each world is a paper island in a sea at sundown, with its own weather. She touches one: it springs up, and Pip sails there in a boat with her name on the sail (a star until a grown-up types one). Touch the sea and a fish leaps. It says nothing aloud and needs no words or sound: the first time, Pip's hand shows the touch.
 - It is livelier than the village: a rocking boat and a few falling flakes and leaves. With reduced motion all of that is still, and a touched world opens at once.
@@ -120,6 +121,28 @@ The first games were a bit basic for a child who wants more to do. This world is
 
 **Ours, not Nintendo's.** The genre is free to use; its characters and look are not. No plumbers, red caps or moustaches, mushrooms, question-mark blocks, coins, green pipes, turtles, flagpoles, castles or princesses, and no copied levels, sounds or tunes.
 
+### The Baby House
+
+A doll's house with its front off. There's a baby in the garden, and a game in each room. The fun is in looking after someone small who finds everything hilarious.
+
+| Room | What she does |
+|---|---|
+| **Dressing Up** | Puts on hats, clothes, shoes and silly extras, touches them to change the pattern, then takes a photo. |
+| **Dinner Time** | Picks three foods, mashes them, feeds the baby and sees each face, then milk, a burp and a wipe. |
+| **Bath Time** | Runs the bath, scrubs off the mud, makes foam hats and beards, then wraps the baby in an animal towel. |
+| **Clean Nappy** | Tabs, bin, wipe, a toy for the wobbly moment, powder (achoo), then a fresh nappy she chooses. |
+| **Playtime** | Peekaboo, tickles, bubbles and a tower to knock down, in any order. |
+| **Tidy Up** | Sorts toys, books and washing while the baby takes things out again, then pairs the socks. |
+| **Bedtime** | A story, a hunt for Teddy, a blanket, Twinkle Twinkle one note at a time, then lights out. |
+
+- **She chooses the baby** the first time, from six with different skin and hair, and can choose again at the pram. Always "Baby" in what Pip says, never he or she. A grown-up can type a name, which goes over the front door and stays on the device.
+- **One baby everywhere.** The clothes she chose are worn in the garden and in the rooms. The photos, nappy, towel and cuddly she chose last are on show in the house.
+- **The baby never needs her.** No hunger, tiredness or mood that runs down, nothing that happens while she's away, and no room that has to come first.
+- **A fuss is a wobbly lip and a small grumble.** It comes at set moments, a thought bubble shows what would help, and it's over as soon as she helps. The baby never cries, and is never upset by something she did. Offering the wrong thing gets a raspberry.
+- **Nappies are for laughing at.** Curly green whiffs and a bin that burps, and nothing to see.
+- **Always covered:** by clothes, a nappy, a cloth, bubbles or a towel.
+- Things happen in the same order every time, as they do at home, so she soon knows what comes next. Order is shown by what's there to touch: there's no list and nothing counts her steps.
+
 ## The Christmas set
 
 The hub is a snowy village at dusk. Each game is a building with a lit window that shows what's inside.
@@ -135,6 +158,7 @@ The hub is a snowy village at dusk. Each game is a building with a lit window th
 
 - **Star Pictures:** join the stars in number order. Good for numerals; needs very forgiving drawing.
 - **Snowman Builder:** roll, stack, dress. Close to Trim the Tree, so wait until there's a new twist.
+- **Pram walk** (Baby House): push the pram through the park and meet people on the way.
 - **Robin Hide and Seek:** look closely at a quiet scene. A strong candidate, but costs the most in art.
 - **Mitten Pairs:** four to six pairs, all face up at first, matched by pattern.
 - **First Sounds:** put things in the stocking that starts with the same sound. Needs a good human voice, so it waits for recordings.
@@ -158,7 +182,7 @@ Short, warm British English, present tense, under eight words where possible: "S
 
 ## Privacy
 
-Everything stays on the device in local storage. A parent can clear it: that removes what she made and puts every game back to its easiest, and leaves the settings alone. No network requests after load. A child's first name can be typed in the grown-ups' area; it is saved on that device only (`src/core/name.ts`). **This repo is public: never put a real child's name, age, photo or playtest notes in code, docs, tests, commit messages or screenshots.**
+Everything stays on the device in local storage. A parent can clear it: that removes what she made and puts every game back to its easiest, and leaves the settings alone. No network requests after load. A child's first name, and one for the baby, can be typed in the grown-ups' area; they are saved on that device only (`src/core/name.ts`). **This repo is public: never put a real child's name, age, photo or playtest notes in code, docs, tests, commit messages or screenshots.**
 
 ## Technical
 
@@ -172,16 +196,17 @@ React 19, TypeScript (strict), Vite, npm. Vitest for logic, Playwright for behav
 src/config.ts            site title, defaults
 src/app/                 start page, finding worlds and games, routing (hash), grown-ups' area
 src/worlds/<id>/         meta.ts, Picture.tsx (its island), Home.tsx (its hub, if it has one)
+  shared/                what a world's own games have in common, such as the baby
 src/core/                stage, drag, hints, audio, voice, storage, game frame
 src/art/                 palette, Pip, buildings, shared props and scenery
 scripts/                 compatibility check, icons, screenshots
 src/games/<id>/          one folder per game: self-contained
   index.tsx  meta.ts  lines.ts  logic.ts  logic.test.ts  art/
   Keepsake.tsx           optional: what she made, standing in the village
-e2e/                     one spec per game, plus the start page and the hub
+e2e/                     one spec per game (the Baby House's seven share one), plus the start page and the hubs
 ```
 
-- Games are found automatically from `src/games/*/meta.ts`. A game imports from `core` and `art`, never from another game, so games can be built in parallel.
+- Games are found automatically from `src/games/*/meta.ts`. A game imports from `core`, `art` and its own world's `shared` folder, never from another game, so games can be built in parallel.
 - Worlds are found from `src/worlds/*/meta.ts` in the same way. Saved keys are never renamed: they hold what she has made on the iPad.
 - Rules of a game live in `logic.ts` as pure functions. Components draw state.
 - Smooth on an old tablet: animate only `transform` and `opacity`. No SVG filters or blend modes anywhere: shadows are stacked shapes, and the paper grain is one small tile painted at start-up.

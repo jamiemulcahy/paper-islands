@@ -15,7 +15,7 @@ src/games/<id>/
 e2e/<id>.spec.ts
 ```
 
-Touch only your own folder and your own e2e file. The site finds you. In the Christmas village the buildings, and what shows in their lit windows, are already drawn. Import from `../../core/index.ts` and `../../art/*` only. If something shared is truly missing, build it in your folder and mention it in your report.
+Touch only your own folder and your own e2e file. The site finds you. In the Christmas village the buildings, and what shows in their lit windows, are already drawn. Import from `../../core/index.ts`, `../../art/*` and, if your world has one, `../../worlds/<id>/shared/*` only. If something shared is truly missing, build it in your folder and mention it in your report.
 
 ```
 npm run dev -- --port 5201            # http://localhost:5201/#/play/<id>
@@ -144,6 +144,17 @@ What made Trim the Tree work, after looking at it:
 - Snow hugs the roof edge and hangs in uneven lobes. Straight streaks or big blobs look cheap.
 - `Halo` is a soft pool of light, and the only gradient allowed (many small lights can share a `LightFill`). Give it a flat `ry` to lay light on a floor. Thin honey over blue goes grey: use `solid` there. Don't animate its size.
 - For night, pass a light, not a shade: `MOONLIGHT` outdoors, a dark warm mix indoors. Mark your own lamps `data-night="lit"`. `night` reads colours from `fill`, `stroke` and `stop-color` attributes, so don't set those in CSS. `dim` still works, but greys cream paper.
+
+## A room in the Baby House
+
+`src/worlds/baby-house/shared` holds what the rooms have in common. **Clean Nappy** is a good one to read.
+
+- `<Baby look mood outfit arms under over front>` sits on 0,0, about 400 wide and 430 tall. `over` is on the face and under the hat (mud, foam); `front` is in front of everything. Always pass `lookOf(saved)`, and `saved.outfit` unless the room says otherwise.
+- `useFeeling('calm')` is how the baby feels: `baby.feel('giggle', { sound: 'giggle', move: 'bounce' })` for a moment, then back. Never make her wait for a feeling to finish before she can touch something.
+- `useAfter(when, ms, act)` does one thing later, and forgets it if she leaves.
+- `house` is the one saved record for the whole world: change it with `keep({ hood })`. Add fields if you must, never rename one. New babies and clothes go on the end of their lists.
+- `Room`, `Rug`, `Outlook` and `Bunting` build the set, and `props.tsx` has toys, books, socks, the thought bubble, `Jolt` (a hop each time a number goes up) and `Fly` (puffs and drops).
+- A new room needs a cell in `ROOMS` and its furniture in `House.tsx`, and paint in `PAINTS`. Its game is called `baby-<room>`.
 
 ## The iPad
 

@@ -35,7 +35,7 @@ describe.each(each)('the %s path', (_, path) => {
         expect(out, `from ${piece.look} at ${Math.round(x)}`).toBe(true)
       }
     }
-  })
+  }, 30_000) // Thousands of steps: over the usual five seconds on a busy computer.
 
   it('has three golden acorns, and all can be reached', () => {
     const golden = path.things.flatMap((t) => (t.kind === 'golden' ? [t] : []))

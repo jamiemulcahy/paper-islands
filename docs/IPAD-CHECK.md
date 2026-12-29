@@ -16,3 +16,4 @@ Ten minutes on a real iPad, before a child plays. The likeliest problems come fi
 10. **An ending.** Finish Pack the Sleigh and tap the little house. *Good:* the sleigh stops on the hill at dusk, two cards appear, and the sleigh is outside the barn in the village.
 11. **It remembers.** Close the app fully and open it from the icon again. *Good:* the sleigh is still there. (Safari and the Home Screen app each keep their own, so use the icon from now on.)
 12. **Playtime.** Hold the small gate, top left on the start page or in the village, for 3 seconds, answer the sum, and choose a playtime. *Good:* a short tap only shows "Grown-ups: hold for 3 seconds"; a full hold opens the sum.
+13. **The Baby House.** Choose a baby, then play Bath Time and Bedtime. *Good:* the sponge rubs smoothly without lagging, the foam and splashes don't stutter, and the bedroom goes dark in one smooth fade.

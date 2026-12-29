@@ -12,3 +12,10 @@ export const childName = createStore<string>('name', { kind: 'setting', fallback
 export function useChildName(): string {
   return useStore(childName).trim()
 }
+
+/** What she calls the baby in the Baby House. Typed by a grown-up and kept only on this device, like her own. */
+export const babyName = createStore<string>('baby-name', { kind: 'setting', fallback: '', parse: parseName })
+
+export function useBabyName(): string {
+  return useStore(babyName).trim()
+}

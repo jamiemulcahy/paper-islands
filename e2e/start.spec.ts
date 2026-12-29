@@ -121,9 +121,10 @@ test('works upright, on a phone, muted, with reduced motion, no voice and no sto
     await page.setViewportSize(size)
     await christmas(page).waitFor()
     // The picture is where the touch is.
-    const drawn = await page.locator('.cutout').first().boundingBox()
     const { x, y } = await middleOf(page)
-    expect(drawn && x > drawn.x && x < drawn.x + drawn.width && y > drawn.y && y < drawn.y + drawn.height).toBe(true)
+    const islands = (await page.locator('.cutout').all()).slice(0, -1) // The boat is last.
+    const drawn = await Promise.all(islands.map((island) => island.boundingBox()))
+    expect(drawn.some((box) => box && x > box.x && x < box.x + box.width && y > box.y && y < box.y + box.height)).toBe(true)
     await touchIsland(page, hand.touch)
     await cottage(page).waitFor()
     await page.getByRole('button', { name: 'All the worlds' }).click()
