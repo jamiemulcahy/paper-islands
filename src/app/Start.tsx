@@ -14,6 +14,7 @@ import { prefersReducedMotion, useReducedMotion } from '../core/motion.ts'
 import { go } from '../core/route.ts'
 import { Stage } from '../core/stage.tsx'
 import { Tap } from '../core/tap.tsx'
+import { markWelcomed, wasWelcomed } from '../core/welcome.ts'
 import { useBedtime } from './bedtime.ts'
 import { GrownUps } from './GrownUps.tsx'
 import { Boat, BOAT_BOX, DECK, Fish, Island, ISLAND_BOX, Sea } from './Sea.tsx'
@@ -23,9 +24,6 @@ import { WORLDS, type World } from './worlds.ts'
 const SHOWN = WORLDS.slice(0, MOST_WORLDS)
 /** Long enough to enjoy, short enough not to be a wait. */
 const SAIL_MS = 1100
-
-/** Pip shows her how once. Coming back here is a good place to stop, so after that nothing nudges her. */
-let welcomed = false
 
 /**
  * The first page: a paper sea at sundown with every world an island in it. Touch one and Pip sails there. It has to
@@ -40,7 +38,8 @@ export function Start() {
   const heading = asleep ? null : chosen
   const [hops, setHops] = useState(0)
   const [fish, setFish] = useState<(Point & { id: number }) | null>(null)
-  const [firstVisit] = useState(() => !welcomed)
+  /** Pip shows her how once. Coming back here is a good place to stop, so after that nothing nudges her. */
+  const [firstVisit] = useState(() => !wasWelcomed('start'))
   /** The hand visits the islands in turn: Pip has no favourite. */
   const [turn, setTurn] = useState(0)
   const hint = useHint(asleep || heading ? null : 'start', undefined, { onlyWhenAsked: !firstVisit })
@@ -49,7 +48,7 @@ export function Start() {
   const pointed = layout.islands[turn % SHOWN.length]
 
   useEffect(() => {
-    welcomed = true
+    markWelcomed('start')
   }, [])
   useEffect(() => {
     if (!heading) return

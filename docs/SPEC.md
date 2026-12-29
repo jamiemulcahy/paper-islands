@@ -182,7 +182,7 @@ Short, warm British English, present tense, under eight words where possible: "S
 
 ## Privacy
 
-Everything stays on the device in local storage. A parent can clear it: that removes what she made and puts every game back to its easiest, and leaves the settings alone. No network requests after load. A child's first name, and one for the baby, can be typed in the grown-ups' area; they are saved on that device only (`src/core/name.ts`). **This repo is public: never put a real child's name, age, photo or playtest notes in code, docs, tests, commit messages or screenshots.**
+Everything stays on the device in local storage. A parent can clear it: that removes what she made and puts every game back to its easiest, and leaves the settings alone. After load, the only request is to the site itself, to see if there's a new version (see Updates); it carries nothing about her or the device's saved data. A child's first name, and one for the baby, can be typed in the grown-ups' area; they are saved on that device only (`src/core/name.ts`). **This repo is public: never put a real child's name, age, photo or playtest notes in code, docs, tests, commit messages or screenshots.**
 
 ## Technical
 
@@ -223,7 +223,8 @@ It must run well on an old iPad with iPadOS 14 or 15. **Safari 14.0 is the floor
 - **Sound:** Safari 14.0 has only the older `webkitAudioContext`, where `connect`, `resume` and `close` may return nothing: never chain them. Sound starts only from a touch, and comes back on the next touch after the iPad has been locked or the app switched. The mute switch may silence everything, so play must make sense with no sound.
 - **Upright:** a web page can't lock the iPad to landscape, so portrait must be usable, and the extra space above and below holds quiet, still scenery.
 - **Home Screen app:** opens full screen from its icon with a manifest, the Apple tags, an opaque 180 × 180 icon (`npm run icons`) and safe-area spacing. There the page is at least `100vh` tall, so the see-through status bar leaves no strip at the bottom (only the real iPad can confirm it). There's no back button there, so every screen has its own way home, and there are no links, which would open Safari.
-- **Later:** offline use through a service worker. GitHub Pages serves over HTTPS, so it's possible there.
+- **Updates arrive by themselves** (`src/app/update.ts`). GitHub Pages lets a saved page be reused for ten minutes, and iPadOS wakes an open app without loading anything, so the app asks: when it opens, when it comes back on screen, and every five minutes. It fetches the new files first, then reloads **only** behind the curtain between two places, or on the start page when nobody has touched it for five seconds. Never in a game or a hub, with nothing to press and no message. If the site can't be reached, she keeps what she has. Whatever must survive goes in storage by the time a place closes; Pip's welcomes are handed over (`src/core/welcome.ts`).
+- **Later:** offline use through a service worker (it would have to work with the updates above). GitHub Pages serves over HTTPS, so it's possible there.
 
 ## Done means
 

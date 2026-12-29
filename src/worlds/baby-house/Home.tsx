@@ -10,6 +10,7 @@ import { go } from '../../core/route.ts'
 import { Stage } from '../../core/stage.tsx'
 import { useStore } from '../../core/storage.ts'
 import { Tap } from '../../core/tap.tsx'
+import { markWelcomed, wasWelcomed } from '../../core/welcome.ts'
 import { useBedtime } from '../../app/bedtime.ts'
 import { GrownUps } from '../../app/GrownUps.tsx'
 import { GAMES, worldOf } from '../../app/registry.ts'
@@ -36,8 +37,6 @@ const TRICKS: readonly { mood: Mood; sound: SoundName; move: 'bounce' | 'wriggle
   { mood: 'happy', sound: 'coo', move: 'bounce' },
 ]
 
-let welcomed = false
-
 export default function Home() {
   const asleep = useBedtime(lines.goodnight)
   const saved = useStore(house)
@@ -47,14 +46,14 @@ export default function Home() {
 }
 
 function Inside({ asleep, saved, onPram }: { asleep: boolean; saved: ReturnType<typeof house.get>; onPram(): void }) {
-  const [firstVisit] = useState(() => !welcomed)
+  const [firstVisit] = useState(() => !wasWelcomed('baby-house'))
   const hint = useHint(asleep ? null : 'house', lines.welcome, { onlyWhenAsked: !firstVisit })
   const baby = useFeeling('calm')
   const [tricks, setTricks] = useState(0)
   const [flaps, setFlaps] = useState(0)
   const [knocks, setKnocks] = useState(0)
   useEffect(() => {
-    welcomed = true
+    markWelcomed('baby-house')
   }, [])
   const middle = FIRST && { x: FIRST.cell.x + FIRST.cell.width / 2, y: FIRST.cell.y + FIRST.cell.height * 0.55 }
 
