@@ -519,3 +519,19 @@ html[data-standalone] body {
     transition: none;
   }
 }
+
+/* The baby's arms and head move about their own joints. */
+.baby-limb,
+.baby-head {
+  transition: transform 360ms ease-out;
+}
+.bath-water {
+  transition: transform 2300ms ease-out;
+}
+.bin-lid,
+.nappy-tab {
+  transition: transform 260ms ease-out;
+}
+.hiding {
+  transition: transform 420ms ease-out;
+}
