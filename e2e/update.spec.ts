@@ -106,7 +106,7 @@ test('a reload that brings back the old page is not tried again and again', asyn
   await expect(curtain(page)).toHaveCount(0)
 })
 
-test('an update that can't be reached after all leaves her playing', async ({ page, hand }) => {
+test('an update that is gone again by then leaves her playing', async ({ page, hand }) => {
   const state = await site(page)
   await page.goto('/#/world/christmas')
   await cottage(page).waitFor()
