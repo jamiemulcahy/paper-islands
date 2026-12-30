@@ -148,6 +148,7 @@ export default function TrimTheTree() {
             pose={hung ? hungPose(piece) : pegFor(piece.kind)}
             size={hung ? 130 : 166}
             lift={hung ? 1.25 : 1.12}
+            rest={hung && isTreetop(piece) ? 'land' : 'swing'}
             arrive={!hung}
             disabled={!making}
           >

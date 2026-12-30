@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Draggable, GameFrame, Guide, HintHand, inFront, playNote, playSound, say, Tap, useDrag, useHint, type LineId } from '../../core/index.ts'
 import { MOONLIGHT } from '../../art/night.ts'
-import { mix } from '../../art/palette.ts'
+import { mix, palette } from '../../art/palette.ts'
 import { Gift } from './art/Gift.tsx'
 import { JOURNEY, REINDEER, Team } from './art/Team.tsx'
 import { Cloth, Tracks, Yard } from './art/Yard.tsx'
@@ -161,6 +161,17 @@ export default function PackTheSleigh() {
         <Tap label="Sleigh" onTap={sendOff} hit={{ x: 280, y: 230, width: 970, height: 450 }}>
           {null}
         </Tap>
+      )}
+
+      {/* Every empty space warms a little while she holds a present. Which one it fits is for her to see. */}
+      {!full && (
+        <g className="fade" style={{ opacity: drag.held ? 0.38 : 0 }} pointerEvents="none">
+          {load.slots
+            .filter((slot) => !Object.values(round.packed).includes(slot.id))
+            .map((slot) => (
+              <path key={slot.id} d={toPath(outline(slot.shape, slot.size))} transform={`translate(${slot.x} ${slot.y}) rotate(${slot.rotate})`} fill={palette.honey} />
+            ))}
+        </g>
       )}
 
       {glowing && (
