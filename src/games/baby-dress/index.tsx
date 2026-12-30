@@ -4,6 +4,7 @@ import { Draggable, GameFrame, Guide, HintHand, playSound, say, Tap, useDrag, us
 import { Baby } from '../../worlds/baby-house/shared/Baby.tsx'
 import { Garment } from '../../worlds/baby-house/shared/clothes.tsx'
 import { useAfter, useFeeling } from '../../worlds/baby-house/shared/feeling.ts'
+import { Here } from '../../worlds/baby-house/shared/props.tsx'
 import { house, keep, lookOf, MOST_PHOTOS } from '../../worlds/baby-house/shared/saved.ts'
 import { SLOTS, STYLES, type Outfit, type Slot } from '../../worlds/baby-house/shared/wardrobe.ts'
 import { Camera, CAMERA, DressingRoom, PEGS, PhotoFrame, Tab, TAB } from './art/DressingRoom.tsx'
@@ -94,6 +95,7 @@ export default function BabyDress() {
 
   return (
     <GameFrame backdrop={<DressingRoom />} ended={phase === 'done'} goodbye={lines.goodbye} onAgain={again} endingAt={{ x: 1290, y: 560 }}>
+      <Here x={BABY.x} y={BABY.y - 270} r={400} on={drag.held !== null} />
       <Guide x={222} y={410} scale={0.92} hint={hint} pose={phase === 'done' ? 'happy' : hint.phase === 'show' ? 'point' : drag.held ? 'look' : 'watch'} hops={dressing ? 0 : 1} />
       <g transform={`translate(${CAMERA.x} ${CAMERA.y})`}>
         <g className="fade" style={{ opacity: hint.phase === 'glow' && ready ? 1 : 0 }}>
@@ -150,6 +152,7 @@ export default function BabyDress() {
                   hit={{ x: -92, y: -100, width: 184, height: 200 }}
                   onTap={() => {
                     playSound('drift')
+                    baby.feel('happy', { ms: 600, move: 'bounce' })
                     change(takeOff(outfit, open))
                   }}
                 >

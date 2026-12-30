@@ -1,10 +1,10 @@
 import { useState } from 'react'
-import { mix } from '../../art/palette.ts'
+import { mix, palette } from '../../art/palette.ts'
 import { Halo } from '../../art/scenery.tsx'
-import { distance, Draggable, GameFrame, Guide, HintHand, playSound, say, Tap, useDrag, useHint, useStore, type Point, type SoundName } from '../../core/index.ts'
+import { burst, distance, Draggable, GameFrame, Guide, HintHand, playSound, say, Tap, useDrag, useHint, useStore, type Point, type SoundName } from '../../core/index.ts'
 import { Baby, type Mood } from '../../worlds/baby-house/shared/Baby.tsx'
 import { useAfter, useFeeling } from '../../worlds/baby-house/shared/feeling.ts'
-import { Dollop, Flannel, Fly, Jolt } from '../../worlds/baby-house/shared/props.tsx'
+import { Dollop, Flannel, Fly, Here, Jolt } from '../../worlds/baby-house/shared/props.tsx'
 import { house, lookOf } from '../../worlds/baby-house/shared/saved.ts'
 import { blend, Bottle, Bowl, FoodPiece, MASH, Masher, Spoon } from './art/food.tsx'
 import { BOWL, CHAIR, Kitchen, SHELF, Tray } from './art/Kitchen.tsx'
@@ -38,7 +38,7 @@ export default function BabyDinner() {
     onMove(id, at) {
       if (id === 'flannel') {
         const next = at ? wipe(meal, toBaby(at), 52) : meal
-        if (next !== meal) wiped(next)
+        if (at && next !== meal) wiped(next, at)
         return
       }
       if (id === 'spoon' || id === 'bottle') {
@@ -64,7 +64,7 @@ export default function BabyDinner() {
       }
       if (id === 'flannel') {
         const next = wipe(meal, toBaby(at), 90)
-        if (next !== meal) wiped(next)
+        if (next !== meal) wiped(next, at)
         return false
       }
       if (distance(at, { x: BOWL.x, y: BOWL.y - 30 }) > 210) return false
@@ -73,11 +73,17 @@ export default function BabyDinner() {
       return true
     },
   })
-  const wiped = (next: typeof meal) => {
+  const wiped = (next: typeof meal, at: Point) => {
     setMeal(next)
+    burst(at, { r: 74, tone: palette.snow })
     playSound('scrub')
     if (next.splats.length % 2 === 1) baby.feel('giggle', { ms: 700 })
   }
+  // Three good gulps.
+  const gulp = () => baby.feel('chew', { ms: 700, sound: 'squish', move: 'bounce' })
+  useAfter(drinking, 500, gulp)
+  useAfter(drinking, 1200, gulp)
+  useAfter(drinking, 1900, gulp)
   useAfter(drinking, 2600, () => {
     setMeal(drink(meal))
     baby.feel('happy', { ms: 800, sound: 'coo' })
@@ -124,6 +130,8 @@ export default function BabyDinner() {
       }}
       endingAt={{ x: 1246, y: 560 }}
     >
+      <Here x={MOUTH.x} y={MOUTH.y - 20} on={drag.held !== null && step !== 'pick'} />
+      <Here x={BOWL.x} y={BOWL.y - 20} r={270} on={drag.held !== null && step === 'pick'} />
       <Guide x={194} y={426} scale={0.9} hint={hint} pose={step === 'done' ? 'happy' : hint.phase === 'show' ? 'point' : drag.held ? 'look' : 'watch'} hops={step === 'done' ? 1 : 0} />
 
       <Tap

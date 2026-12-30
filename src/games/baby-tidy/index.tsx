@@ -4,7 +4,7 @@ import { distance, Draggable, GameFrame, Guide, HintHand, inFront, playNote, pla
 import { Baby } from '../../worlds/baby-house/shared/Baby.tsx'
 import { Garment } from '../../worlds/baby-house/shared/clothes.tsx'
 import { useAfter, useFeeling } from '../../worlds/baby-house/shared/feeling.ts'
-import { Jolt, Sock } from '../../worlds/baby-house/shared/props.tsx'
+import { Fly, Here, Jolt, Sock } from '../../worlds/baby-house/shared/props.tsx'
 import { house, lookOf } from '../../worlds/baby-house/shared/saved.ts'
 import { Airer, AIRER, BABY, BasketFront, BoxFront, HOMES, Peg, Thing, TidyRoom } from './art/TidyRoom.tsx'
 import { lines } from './lines.ts'
@@ -108,12 +108,19 @@ export default function BabyTidy() {
       endingScale={0.9}
     >
       <Guide x={900} y={188} scale={0.76} hint={hint} pose={step === 'done' ? 'happy' : hint.phase === 'show' ? 'point' : drag.held ? 'look' : 'watch'} hops={step === 'done' ? 1 : tidy.pranks} />
+      {/* All three, so it says where things go without saying which. */}
+      {(Object.keys(HOMES) as Home[]).map((home) => (
+        <Here key={home} x={HOMES[home].x} y={HOMES[home].y} r={190} on={drag.held !== null && step === 'sort'} />
+      ))}
       <g className="fade" style={{ opacity: lit ? 1 : 0 }}>{lit && <Halo x={lit.x} y={lit.y} r={230} strength={1.8} />}</g>
       {tidy.away.map((id) => {
         const { x, y, scale, rotate } = awayPose(id)
         return (
           <g key={id} transform={`translate(${x} ${y}) rotate(${rotate}) scale(${scale})`} pointerEvents="none" data-away={id}>
-            <Thing id={id} />
+            {/* Drops in from above, and stays. */}
+            <Fly ms={420} still={[{ opacity: 0 }, { opacity: 1 }]} frames={[{ transform: 'translate(0px, -110px)', opacity: 0 }, { transform: 'translate(0px, 0px)', opacity: 1, offset: 0.55 }, { transform: 'translate(0px, -16px)', opacity: 1, offset: 0.78 }, { transform: 'translate(0px, 0px)', opacity: 1 }]}>
+              <Thing id={id} />
+            </Fly>
           </g>
         )
       })}

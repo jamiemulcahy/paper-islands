@@ -1,11 +1,11 @@
 import { useState } from 'react'
-import { mix } from '../../art/palette.ts'
+import { mix, palette } from '../../art/palette.ts'
 import { Halo } from '../../art/scenery.tsx'
-import { distance, Draggable, GameFrame, Guide, HintHand, playSound, Tap, useDrag, useHint, useStore, useTimeIsUp, type Point } from '../../core/index.ts'
+import { burst, distance, Draggable, GameFrame, Guide, HintHand, playSound, Tap, useDrag, useHint, useStore, useTimeIsUp, type Point } from '../../core/index.ts'
 import { Baby } from '../../worlds/baby-house/shared/Baby.tsx'
 import { useAfter, useFeeling } from '../../worlds/baby-house/shared/feeling.ts'
 import { inside } from '../../worlds/baby-house/shared/marks.ts'
-import { Boat, Dollop, Duck, Foam, Fly, Jolt } from '../../worlds/baby-house/shared/props.tsx'
+import { Boat, Dollop, Duck, Foam, Fly, Here, Jolt } from '../../worlds/baby-house/shared/props.tsx'
 import { HOODS, house, keep, lookOf } from '../../worlds/baby-house/shared/saved.ts'
 import { HangingTowel, HoodOn, WrapOn } from '../../worlds/baby-house/shared/Towel.tsx'
 import { BABY, Bathroom, Bottle, Faucet, FOAMS, Jug, SHELF, Sponge, TAP, TUB, TubFront, Water } from './art/Bathroom.tsx'
@@ -23,14 +23,17 @@ export default function BabyBath() {
   const [bath, setBath] = useState(START)
   const [running, setRunning] = useState(false)
   const [splashes, setSplashes] = useState<{ n: number; at: Point }>({ n: 0, at: HEAD })
+  const [fizz, setFizz] = useState<{ n: number; x: number }>({ n: 0, x: TUB.x })
+  const [turns, setTurns] = useState(0)
   const [squeaks, setSqueaks] = useState([0, 0])
   const [ended, setEnded] = useState(false)
   const { step } = bath
   const baby = useFeeling(step === 'done' ? 'happy' : 'calm')
   const splash = (at: Point) => setSplashes(({ n }) => ({ n: n + 1, at }))
 
-  const scrubbed = (next: Bath) => {
+  const scrubbed = (next: Bath, at: Point) => {
     setBath(next)
+    burst(at, { r: 74, tone: palette.snow })
     playSound('scrub')
     if (next.mud.length % 3 === 0) baby.feel('giggle', { ms: 900, sound: 'giggle', move: 'wriggle' })
   }
@@ -38,12 +41,12 @@ export default function BabyBath() {
     onMove(id, at) {
       if (id !== 'sponge' || !at) return
       const next = scrub(bath, inside(at, BABY), 50)
-      if (next !== bath) scrubbed(next)
+      if (next !== bath) scrubbed(next, at)
     },
     onDrop(id, at) {
       if (id === 'sponge') {
         const next = scrub(bath, inside(at, BABY), 90)
-        if (next !== bath) scrubbed(next)
+        if (next !== bath) scrubbed(next, at)
         return false
       }
       if (id === 'jug') {
@@ -55,6 +58,7 @@ export default function BabyBath() {
         if (Math.abs(at.x - TUB.x) > 430 || at.y < 330 || at.y > 960) return false
         playSound('pour')
         window.setTimeout(() => playSound('pop'), 420)
+        setFizz(({ n }) => ({ n: n + 1, x: Math.max(TUB.x - 240, Math.min(TUB.x + 240, at.x)) }))
         setBath(pour(bath, Number(id.slice(6))))
         baby.feel('surprise', { ms: 800, move: 'bounce' })
         return false
@@ -121,6 +125,7 @@ export default function BabyBath() {
       }}
       endingAt={{ x: 1330, y: 540 }}
     >
+      <Here x={BABY.x} y={540} r={370} on={drag.held !== null && !wrapped} />
       <Guide x={196} y={656} scale={0.9} hint={hint} pose={step === 'done' ? 'happy' : hint.phase === 'show' ? 'point' : drag.held ? 'look' : 'watch'} hops={step === 'done' ? 1 : 0} />
 
       {!wrapped && (
@@ -189,11 +194,14 @@ export default function BabyBath() {
           hit={{ x: -110, y: -140, width: 180, height: 200 }}
           onTap={() => {
             playSound('pour')
+            setTurns((n) => n + 1)
             if (step === 'fill') setRunning(true)
             else splash({ x: TAP.x - 78, y: TUB.rim })
           }}
         >
-          <Faucet />
+          <Jolt count={turns} kind="wobble">
+            <Faucet />
+          </Jolt>
         </Tap>
       </g>
       {splashes.n > 0 && (
@@ -201,6 +209,16 @@ export default function BabyBath() {
           {[[-190, -60], [-120, -150], [-40, -190], [50, -180], [130, -140], [200, -50]].map(([x = 0, y = 0], i) => (
             <Fly key={i} ms={900} frames={[{ transform: 'translate(0px, 0px)', opacity: 0.9 }, { transform: `translate(${x * 0.7}px, ${y}px)`, opacity: 1, offset: 0.45 }, { transform: `translate(${x}px, 70px)`, opacity: 0 }]}>
               <path d="M0 -20Q17 4 10 13Q0 22 -10 13Q-17 4 0 -20Z" fill={mix('dusk', 'haze', 0.45)} />
+            </Fly>
+          ))}
+        </g>
+      )}
+
+      {fizz.n > 0 && (
+        <g key={`fizz${fizz.n}`} transform={`translate(${fizz.x} ${TUB.rim - 10})`}>
+          {[[-110, -150, 20], [-50, -230, 28], [10, -180, 17], [60, -260, 24], [120, -160, 21]].map(([x = 0, y = 0, r = 20], i) => (
+            <Fly key={i} ms={1300} delay={i * 70} frames={[{ transform: 'translate(0px, 0px) scale(0.2)', opacity: 0 }, { transform: `translate(${x * 0.6}px, ${y * 0.5}px) scale(1)`, opacity: 1, offset: 0.35 }, { transform: `translate(${x}px, ${y}px) scale(1.1)`, opacity: 0 }]}>
+              <Foam bubbles={[[0, 0, r]]} />
             </Fly>
           ))}
         </g>

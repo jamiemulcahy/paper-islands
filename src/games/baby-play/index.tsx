@@ -1,10 +1,11 @@
 import { createElement, useState, type ComponentType } from 'react'
+import { mix } from '../../art/palette.ts'
 import { Halo } from '../../art/scenery.tsx'
-import { distance, Draggable, GameFrame, Guide, HintHand, playNote, playSound, Tap, useDrag, useHint, useStore, type Point } from '../../core/index.ts'
+import { burst, distance, Draggable, GameFrame, Guide, HintHand, playNote, playSound, Tap, useDrag, useHint, useStore, type Point } from '../../core/index.ts'
 import { Baby } from '../../worlds/baby-house/shared/Baby.tsx'
 import { useAfter, useFeeling } from '../../worlds/baby-house/shared/feeling.ts'
 import { inside } from '../../worlds/baby-house/shared/marks.ts'
-import { Block, Fly, Thought } from '../../worlds/baby-house/shared/props.tsx'
+import { Block, Fly, Here, Thought } from '../../worlds/baby-house/shared/props.tsx'
 import { house, lookOf } from '../../worlds/baby-house/shared/saved.ts'
 import type { Outfit } from '../../worlds/baby-house/shared/wardrobe.ts'
 import { BABY, BLOCKS, Bubble, Covered, Feather, FoldedBlanket, Playroom, StackedBlocks, TOYS_AT, Wand } from './art/Playroom.tsx'
@@ -38,6 +39,7 @@ export default function BabyPlay() {
 
   const tickle = () => {
     setPlay(move(play))
+    burst(spotAt, { r: 56 })
     baby.feel('giggle', { ms: 1100, sound: 'giggle', move: moves % 2 ? 'bounce' : 'wriggle' })
   }
   const drag = useDrag({
@@ -91,6 +93,8 @@ export default function BabyPlay() {
   }
   const pop = (i: number) => {
     playSound('pop')
+    const bubble = BUBBLES[i]
+    if (bubble) burst(bubble, { r: bubble.r * 0.8, tone: mix('dusk', 'haze', 0.6) })
     playNote(SCALE[popped.length] ?? 84)
     setPopped([...popped, i])
     setPlay(move(play))
@@ -189,6 +193,12 @@ export default function BabyPlay() {
             </g>
           ),
         )}
+      {now === 'tower' && !stack.length && (
+        <g pointerEvents="none">
+          <Halo x={TOWER.x} y={TOWER.y - 20} r={120} ry={46} strength={1.6} />
+        </g>
+      )}
+      {now === 'tower' && <Here x={TOWER.x} y={top - 50} r={150} on={drag.held !== null} />}
       {now === 'tower' &&
         !fallen &&
         BLOCKS.map(({ size, tone, mark }, i) => {
@@ -199,11 +209,6 @@ export default function BabyPlay() {
             </Draggable>
           )
         })}
-      {now === 'tower' && !stack.length && (
-        <g pointerEvents="none">
-          <Halo x={TOWER.x} y={TOWER.y - 20} r={120} ry={46} strength={1.6} />
-        </g>
-      )}
       {fallen &&
         stacked.map(({ i, x, y }, n) => (
           <g key={i} transform={`translate(${x} ${y})`}>
