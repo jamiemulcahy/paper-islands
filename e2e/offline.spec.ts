@@ -1,4 +1,4 @@
-import { readFile } from 'node:fs/promises'
+import { readdir, readFile } from 'node:fs/promises'
 import { createServer, type Server } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { extname } from 'node:path'
@@ -16,30 +16,35 @@ class Site {
   released = false
   missing = ''
   private script = ''
+  /** The built site, read once: a request only ever picks one of these. */
+  private files = new Map<string, Buffer>()
   private server: Server = createServer((request, response) => {
-    void this.answer((request.url ?? '').replace(/\?.*/, '')).then((found) => {
-      if (this.state === 'hanging') return
-      if (this.state === 'broken' || !found) return response.writeHead(this.state === 'broken' ? 503 : 404).end('Not now')
-      response.writeHead(200, { 'Content-Type': found.type, 'Cache-Control': 'max-age=600' }).end(found.body)
-    })
+    const found = this.answer((request.url ?? '').replace(/\?.*/, ''))
+    if (this.state === 'hanging') return
+    if (this.state === 'broken' || !found) response.writeHead(this.state === 'broken' ? 503 : 404).end('Not now')
+    else response.writeHead(200, { 'Content-Type': found.type, 'Cache-Control': 'max-age=600' }).end(found.body)
   })
   get url() {
     return `http://127.0.0.1:${(this.server.address() as AddressInfo).port}/paper-islands/`
   }
-  private async answer(path: string) {
+  private answer(path: string) {
     let name = path.replace('/paper-islands/', '') || 'index.html'
     if (this.missing && name.includes(this.missing)) return null
     if (this.released && name.endsWith(NEW)) name = `assets/${this.script}`
-    try {
-      const body = await readFile(`dist/${name}`)
-      const type = TYPES[extname(name)] ?? 'text/plain'
-      if (name !== 'index.html' && name !== 'sw.js') return { type, body }
-      const text = body.toString()
-      this.script = text.match(OLD)?.[0] ?? this.script
-      // A real build changes the version too.
-      return { type, body: this.released ? text.replace(OLD, NEW).replace(/"version":"/, '"version":"new-') : text }
-    } catch {
-      return null
+    const body = this.files.get(name)
+    if (!body) return null
+    const type = TYPES[extname(name)] ?? 'text/plain'
+    if (name !== 'index.html' && name !== 'sw.js') return { type, body }
+    const text = body.toString()
+    this.script = text.match(OLD)?.[0] ?? this.script
+    // A real build changes the version too.
+    return { type, body: this.released ? text.replace(OLD, NEW).replace(/"version":"/, '"version":"new-') : text }
+  }
+  async read() {
+    for (const folder of ['', 'assets/']) {
+      for (const entry of await readdir(`dist/${folder}`, { withFileTypes: true })) {
+        if (entry.isFile()) this.files.set(folder + entry.name, await readFile(`dist/${folder}${entry.name}`))
+      }
     }
   }
   open = () => new Promise<void>((done) => this.server.listen(0, '127.0.0.1', done))
@@ -53,6 +58,7 @@ const test = base.extend<{ site: Site }>({
   // eslint-disable-next-line no-empty-pattern
   site: async ({}, use) => {
     const site = new Site()
+    await site.read()
     await site.open()
     await use(site)
     await site.close()
