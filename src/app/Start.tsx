@@ -27,7 +27,7 @@ const SAIL_MS = 1100
 
 /**
  * The first page: a paper sea at sundown with every world an island in it. Touch one and Pip sails there. It has to
- * make sense with no words and no sound, so nothing here is spoken.
+ * make sense with no words and no sound, so nothing here is spoken, except why everyone is asleep once playtime is up.
  */
 export function Start() {
   const asleep = useBedtime()

@@ -24,7 +24,7 @@ import { PLOTS, SIGN, Village } from './Village.tsx'
 const HOMES = GAMES.flatMap((game) => (game.building && gameIn(game.building) === game ? [{ ...game, building: game.building }] : []))
 
 export default function Home() {
-  const asleep = useBedtime(coreLines.goodnight)
+  const asleep = useBedtime()
   /** Pip only offers a game on the first visit. Coming home again is a good place to stop, so nothing nudges her. */
   const [firstVisit] = useState(() => !wasWelcomed('christmas'))
   const hint = useHint(asleep ? null : 'hub', coreLines.welcome, { onlyWhenAsked: !firstVisit })

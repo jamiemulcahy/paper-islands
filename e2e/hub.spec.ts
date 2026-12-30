@@ -118,6 +118,29 @@ test('when playtime is over the village sleeps until a grown-up wakes it', async
   await expect(page.getByRole('button', { name: 'Trim the Tree' })).toBeVisible()
 })
 
+test('a sign says why everyone is asleep and what a grown-up should do, without covering Pip', async ({ page }) => {
+  await seed(page, timeUp())
+  for (const [place, y] of [['/', 700], ['/#/world/baby-house', 330], [VILLAGE, 640]] as const) {
+    await page.goto(place)
+    await expect(page.getByRole('heading', { name: 'Playtime is over' })).toBeVisible()
+    await expect(gate(page)).toHaveCount(1)
+    await expect(gate(page)).toContainText('hold here for 3 seconds to wake everyone up')
+    const middle = 64 + y * 0.64 // Whoever is asleep, from stage units to a 1024 × 768 screen.
+    const covered = async () => {
+      const sign = await page.locator('.bedtime-sign').boundingBox()
+      return !sign || (middle > sign.y && middle < sign.y + sign.height)
+    }
+    await expect.poll(covered).toBe(false) // The last place's sign is there until the curtain has closed.
+  }
+  await hold(page, 150)
+  await expect(gate(page)).toContainText('keep holding')
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await openGrownUps(page)
+  await page.getByRole('button', { name: 'Wake everyone up' }).click()
+  await expect(page.getByRole('heading', { name: 'Playtime is over' })).toHaveCount(0)
+  await expect(gate(page)).toHaveCount(1)
+})
+
 test('playtime off never sleeps', async ({ page }) => {
   await seed(page, { ...timeUp(), 'setting:settings': { sound: true, voice: true, playtime: 0 } })
   await page.goto(VILLAGE)

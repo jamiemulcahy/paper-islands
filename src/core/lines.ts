@@ -12,5 +12,5 @@ export function numberLine(n: number): LineId {
 
 export const coreLines = defineLines('core', {
   welcome: 'Where shall we go?',
-  goodnight: 'The village is sleeping. Night night.',
+  asleep: 'Playtime is over, and everyone’s gone to bed. Ask a grown-up to wake us up.',
 })
