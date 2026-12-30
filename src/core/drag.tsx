@@ -182,7 +182,8 @@ class DragController {
     if (this.held?.mode !== 'carry' || !(event.target instanceof Element)) return
     const target = event.target
     if (!target.closest('[data-stage]') || target.closest('[data-corner]')) return
-    if (target.closest('[data-tap]')) return this.cancel()
+    // A switch or a toy: put the piece back and let that have the touch. But the baby and the bin take what she's holding.
+    if (target.closest('[data-tap=""][aria-disabled="false"]')) return this.cancel()
     const { id } = this.held
     const pieceAt = (element: Element) => element.closest('[data-piece]')?.getAttribute('data-piece')
     if (pieceAt(target) === id && !this.led) return // begin() takes over, so she can also drag it from here.

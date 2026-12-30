@@ -91,7 +91,7 @@ export default function BabyBed() {
     >
       <Here x={COT.x} y={COT.y - 80} r={370} on={drag.held !== null} />
       {/* What's behind the bars and under the blanket. */}
-      <Tap label="Baby" hit={{ x: BABY.x - 170, y: 380, width: 340, height: 330 }} onTap={() => (drowsy === 'sleep' ? playSound('coo') : baby.feel(drowsy === 'calm' ? 'giggle' : 'yawn', { sound: drowsy === 'calm' ? 'giggle' : 'yawn' }))}>
+      <Tap takes label="Baby" hit={{ x: BABY.x - 170, y: 380, width: 340, height: 330 }} onTap={() => (drowsy === 'sleep' ? playSound('coo') : baby.feel(drowsy === 'calm' ? 'giggle' : 'yawn', { sound: drowsy === 'calm' ? 'giggle' : 'yawn' }))}>
         <g transform={`translate(${BABY.x} ${BABY.y}) scale(${BABY.scale})`}>
           <Baby look={lookOf(saved)} outfit={PYJAMAS} mood={baby.mood} arms={wanting ? 'out' : hasTeddy ? 'down' : 'hold'} bounces={baby.bounces} wriggles={baby.wriggles} gaze={{ x: step === 'story' ? 1 : 0, y: 0.6 }} />
         </g>

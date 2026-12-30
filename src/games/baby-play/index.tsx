@@ -124,7 +124,7 @@ export default function BabyPlay() {
       endingAt={{ x: 1310, y: 500 }}
     >
       <Guide x={196} y={472} scale={0.9} hint={hint} pose={done ? 'happy' : hint.phase === 'show' ? 'point' : drag.held ? 'look' : 'watch'} hops={done ? 1 : 0} />
-      <Tap label={covered ? 'Somebody under a blanket' : 'Baby'} hit={{ x: BABY.x - 190, y: BABY.y - 510, width: 380, height: 520 }} onTap={touchBaby}>
+      <Tap takes label={covered ? 'Somebody under a blanket' : 'Baby'} hit={{ x: BABY.x - 190, y: BABY.y - 510, width: 380, height: 520 }} onTap={touchBaby}>
         <g transform={`translate(${BABY.x} ${BABY.y}) scale(${BABY.scale})`}>
           <Baby
             look={lookOf(saved)}

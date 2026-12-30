@@ -107,6 +107,7 @@ export default function BabyDress() {
       </g>
 
       <Tap
+        takes
         label="Baby"
         hit={{ x: BABY.x - 230, y: BABY.y - 560, width: 460, height: 580 }}
         onTap={(at) => {

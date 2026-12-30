@@ -12,6 +12,8 @@ export interface TapProps {
   /** The touchable area, in the same coordinates as the children. Defaults to MIN_TARGET square around 0,0. */
   hit?: { x: number; y: number; width: number; height: number }
   disabled?: boolean
+  /** Pieces can be put here. With one picked up by a tap, a touch puts it down here and isn't a tap as well. */
+  takes?: boolean
   /** Also answers a second and third finger, for things played with two hands. Everything else is first finger only. */
   anyFinger?: boolean
   children: ReactNode
@@ -20,7 +22,7 @@ export interface TapProps {
 const HALF = MIN_TARGET / 2
 
 /** Anything on the stage that does something when touched. Any mouse button counts. */
-export function Tap({ label, onTap, disabled = false, anyFinger = false, children, hit }: TapProps) {
+export function Tap({ label, onTap, disabled = false, takes = false, anyFinger = false, children, hit }: TapProps) {
   const stage = useStage()
   const inside = useRef<SVGGElement>(null)
   const area = hit ?? { x: -HALF, y: -HALF, width: MIN_TARGET, height: MIN_TARGET }
@@ -58,7 +60,7 @@ export function Tap({ label, onTap, disabled = false, anyFinger = false, childre
   return (
     <g
       className={disabled ? undefined : 'tappable'}
-      data-tap=""
+      data-tap={takes ? 'takes' : ''}
       role="button"
       aria-label={label}
       aria-disabled={disabled}

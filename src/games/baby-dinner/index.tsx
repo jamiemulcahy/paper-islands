@@ -135,6 +135,7 @@ export default function BabyDinner() {
       <Guide x={194} y={426} scale={0.9} hint={hint} pose={step === 'done' ? 'happy' : hint.phase === 'show' ? 'point' : drag.held ? 'look' : 'watch'} hops={step === 'done' ? 1 : 0} />
 
       <Tap
+        takes
         label={step === 'pat' ? 'Pat the baby' : 'Baby'}
         hit={{ x: CHAIR.x - 180, y: CHAIR.y - 480, width: 360, height: 410 }}
         onTap={() => (step === 'pat' ? doPat() : baby.feel('giggle', { sound: 'giggle', move: 'wriggle' }))}

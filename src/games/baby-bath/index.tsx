@@ -131,6 +131,7 @@ export default function BabyBath() {
       {!wrapped && (
         <>
           <Tap
+            takes
             label={step === 'foam' ? 'Foam' : 'Baby'}
             hit={{ x: BABY.x - 170, y: BABY.y - 530, width: 340, height: 390 }}
             onTap={() => {
@@ -172,6 +173,7 @@ export default function BabyBath() {
         ([{ x: 372, y: 632, Toy: Duck, name: 'Duck' }, { x: 896, y: 636, Toy: Boat, name: 'Boat' }] as const).map(({ x, y, Toy, name }, i) => (
           <g key={name} transform={`translate(${x} ${y})`} className="arrive">
             <Tap
+              takes
               label={name}
               onTap={() => {
                 playSound(i ? 'splash' : 'squeak')
@@ -226,7 +228,7 @@ export default function BabyBath() {
 
       {wrapped && (
         <g className="arrive">
-          <Tap label="Baby" hit={{ x: BABY.x - 200, y: 380, width: 400, height: 520 }} onTap={() => baby.feel('giggle', { sound: 'giggle', move: 'bounce' })}>
+          <Tap takes label="Baby" hit={{ x: BABY.x - 200, y: 380, width: 400, height: 520 }} onTap={() => baby.feel('giggle', { sound: 'giggle', move: 'bounce' })}>
             <g transform={`translate(${BABY.x} 912) scale(1.2)`}>
               <Baby look={lookOf(saved)} mood={baby.mood} under="none" bounces={baby.bounces} arms="hold" over={<HoodOn hood={wrapped} />} front={<WrapOn hood={wrapped} />} />
             </g>

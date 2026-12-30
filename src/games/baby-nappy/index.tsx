@@ -133,7 +133,7 @@ export default function BabyNappy() {
       <Here {...BIN} r={250} on={drag.held !== null && step === 'bin'} />
       <Guide x={186} y={568} scale={0.9} hint={hint} facing={step === 'open' || step === 'bin' ? 'left' : 'right'} pose={step === 'done' ? 'happy' : drag.held ? 'look' : hint.phase === 'show' && step !== 'open' && step !== 'bin' ? 'point' : 'watch'} hops={step === 'done' ? 1 : 0} />
 
-      <Tap label="Baby" hit={{ x: BABY.x - 170, y: BABY.y - 510, width: 340, height: 330 }} onTap={() => baby.feel('giggle', { sound: 'giggle', move: 'wriggle' })}>
+      <Tap takes label="Baby" hit={{ x: BABY.x - 170, y: BABY.y - 510, width: 340, height: 330 }} onTap={() => baby.feel('giggle', { sound: 'giggle', move: 'wriggle' })}>
         <g transform={`translate(${BABY.x} ${BABY.y}) scale(${BABY.scale})`}>
           <Baby
             look={lookOf(saved)}
@@ -182,6 +182,7 @@ export default function BabyNappy() {
 
       <g transform={`translate(${BIN.x} ${BIN.y})`}>
         <Tap
+          takes
           label="Bin"
           hit={{ x: -110, y: -110, width: 220, height: 250 }}
           onTap={() => {

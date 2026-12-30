@@ -117,7 +117,7 @@ Wrap still art in `memo`. Fill `BLEED` with the background, because an upright i
 - `inFront(pieces, drag.frontId)` sorts the last-touched piece to the end so it's drawn on top. It changes only after a piece has settled: while she holds one, `Draggable` hides it and draws a copy above everything. Never reorder or unmount a piece yourself while it may be held; old iOS can drop the touch. Render all pieces from one keyed list: a piece keeps its `id` as it moves from tray to scene, so it glides.
 - `arrive` fades in a piece that refills a tray.
 
-**`<Tap label onTap(at) hit? disabled?>`** is anything touched rather than dragged. It fires on touch-down. `hit` defaults to 160 × 160 around 0,0. Only one finger counts, so quick alternate taps work but chords don't. `anyFinger` lets several of them be pressed at once: for instruments only.
+**`<Tap label onTap(at) hit? disabled?>`** is anything touched rather than dragged. It fires on touch-down. `hit` defaults to 160 × 160 around 0,0. Say `takes` if pieces can be put down on it (the baby, a bin): otherwise tap-tap onto it puts the piece back instead. Only one finger counts, so quick alternate taps work but chords don't. `anyFinger` lets several of them be pressed at once: for instruments only.
 
 **Answering her** is mostly done for you: `Tap` dips, `Draggable` jumps, lands and rocks, and a touch on nothing leaves a ring. What's left is yours:
 - Light up where a held piece could go, from `drag.held`. In the Baby House that's `<Here x y on>`, drawn behind the place. If finding the place is the puzzle, light them all.
