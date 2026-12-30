@@ -1,7 +1,7 @@
 /** The three big pads: where they are, how they look, and which fingers are on them. */
 import { disc } from '../../../art/cut.ts'
 import { mix, palette, shade } from '../../../art/palette.ts'
-import { flat, line, paper, placed, type Art } from '../art/sheets.ts'
+import { flat, line, paper, placed, type Art } from '../../../art/sheets.ts'
 
 export interface Spot {
   x: number

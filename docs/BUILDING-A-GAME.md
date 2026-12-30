@@ -15,7 +15,7 @@ src/games/<id>/
 e2e/<id>.spec.ts
 ```
 
-Touch only your own folder and your own e2e file. The site finds you. In the Christmas village the buildings, and what shows in their lit windows, are already drawn. Import from `../../core/index.ts` and `../../art/*` only. If something shared is truly missing, build it in your folder and mention it in your report.
+Touch only your own folder and your own e2e file. The site finds you. In the Christmas village the buildings, and what shows in their lit windows, are already drawn. Import from `../../core/index.ts`, `../../art/*` and, if your world has one, `../../worlds/<id>/shared/*` only. If something shared is truly missing, build it in your folder and mention it in your report.
 
 ```
 npm run dev -- --port 5201            # http://localhost:5201/#/play/<id>
@@ -36,7 +36,7 @@ src/worlds/<id>/
 ```
 
 - **A hub** has `Home.tsx`, and its games say `world: '<id>'` in their meta. Christmas is the example: use `useBedtime`, `<StartButton />` and `<GrownUps besideButton />` as it does. (`building` is only for Christmas, and `world` defaults to it.)
-- **A single game** has `game: '<game id>'` in the world's meta, and that game says `world: '<id>'`. It opens straight into the game, and home leads back to the start page. Acorn Wood is the example.
+- **A single game** has `game: '<game id>'` in the world's meta, and that game says `world: '<id>'`. It opens straight into the game, and home leads back to the start page. Acorn Wood and Bumpity Hills are the examples.
 - `order` decides its turn on the start page. Take the next number up, so the islands she knows keep their order.
 - The world appears once it has a picture and a game to play. Until then it isn't there at all.
 - **The picture** stands on 0,0 at the waterline: up to 640 wide, 500 above and 40 below. It is given `asleep`: put the day's lamps out and leave one warm window. Moonlight is added for you. Give it one strong silhouette and somewhere that looks fun to go. The page adds the ripple, the spring when it's touched, and `weather`.
@@ -117,7 +117,14 @@ Wrap still art in `memo`. Fill `BLEED` with the background, because an upright i
 - `inFront(pieces, drag.frontId)` sorts the last-touched piece to the end so it's drawn on top. It changes only after a piece has settled: while she holds one, `Draggable` hides it and draws a copy above everything. Never reorder or unmount a piece yourself while it may be held; old iOS can drop the touch. Render all pieces from one keyed list: a piece keeps its `id` as it moves from tray to scene, so it glides.
 - `arrive` fades in a piece that refills a tray.
 
-**`<Tap label onTap(at) hit? disabled?>`** is anything touched rather than dragged. It fires on touch-down. `hit` defaults to 160 × 160 around 0,0. Only one finger counts, so quick alternate taps work but chords don't. `anyFinger` lets several of them be pressed at once: for instruments only.
+**`<Tap label onTap(at) hit? disabled?>`** is anything touched rather than dragged. It fires on touch-down. `hit` defaults to 160 × 160 around 0,0. Say `takes` if pieces can be put down on it (the baby, a bin): otherwise tap-tap onto it puts the piece back instead. Only one finger counts, so quick alternate taps work but chords don't. `anyFinger` lets several of them be pressed at once: for instruments only.
+
+**Answering her** is mostly done for you: `Tap` dips, `Draggable` jumps, lands and rocks, and a touch on nothing leaves a ring. What's left is yours:
+- Light up where a held piece could go, from `drag.held`. In the Baby House that's `<Here x y on>`, drawn behind the place. If finding the place is the puzzle, light them all.
+- `rest="swing"` on a `Draggable` for something hung by its top.
+- `burst(at, { r, tone })` throws a few flecks of paper where something popped or came clean. An accepted drop already does.
+- `jolt(element, 'hop')` moves scenery once, when a `Tap` with nothing inside lies over it.
+- If she has to wait more than a second, something should be visibly happening.
 
 **`useHint(step, line?)`** speaks `line` and demonstrates once when `step` changes, then glows at 8 idle seconds, demonstrates at 16, and goes quiet. Use `hint.phase === 'glow'` to fade in a `<Halo>`. Pass null while things animate and at the end. `{ whenQuiet: ms }` waits for a pause in her playing before introducing the step. `{ insist: true }` shows it once whether or not she pauses: only for the way to the ending. If your game has no natural end, give it one (see "Ending" in the spec) and test it with someone who never stops. **`<HintHand hint from to? >`** is the paper hand: leave out `to` for a tap, and give it a copy of the piece as children. **`<Guide hint {...PipProps}>`** is Pip, who repeats the step when touched. Draw Pip through `Guide`, once.
 
@@ -144,6 +151,28 @@ What made Trim the Tree work, after looking at it:
 - Snow hugs the roof edge and hangs in uneven lobes. Straight streaks or big blobs look cheap.
 - `Halo` is a soft pool of light, and the only gradient allowed (many small lights can share a `LightFill`). Give it a flat `ry` to lay light on a floor. Thin honey over blue goes grey: use `solid` there. Don't animate its size.
 - For night, pass a light, not a shade: `MOONLIGHT` outdoors, a dark warm mix indoors. Mark your own lamps `data-night="lit"`. `night` reads colours from `fill`, `stroke` and `stop-color` attributes, so don't set those in CSS. `dim` still works, but greys cream paper.
+
+## A game that moves along
+
+Acorn Wood and Bumpity Hills scroll, so they draw on one canvas instead of in SVG. What they share:
+
+- `art/sheets.ts`: drawings as plain data (`paper`, `flat`, `line`, `light`, `placed`). `<PaperArt art>` shows the same drawing in SVG, for a map or a keepsake.
+- `core/bitmaps.ts` paints each drawing once, shadows and all, so a frame only copies pictures.
+- `core/moving.tsx`: `PressHand` points at a pad, `Choices` is the two cards at the end, `Out` is the way home.
+- `core/synth.ts`: `tone`, `brush` and `together` make sounds, and `addSounds` adds them to the shared, capped player.
+- The rules live in `sim/`, step at a fixed rate and know nothing of the screen, so a test can play a whole level in a moment.
+- iPadOS may throw a canvas's pictures away while the app is in the background: draw them all again on return.
+
+## A room in the Baby House
+
+`src/worlds/baby-house/shared` holds what the rooms have in common. **Clean Nappy** is a good one to read.
+
+- `<Baby look mood outfit arms under over front>` sits on 0,0, about 400 wide and 430 tall. `over` is on the face and under the hat (mud, foam); `front` is in front of everything. Always pass `lookOf(saved)`, and `saved.outfit` unless the room says otherwise.
+- `useFeeling('calm')` is how the baby feels: `baby.feel('giggle', { sound: 'giggle', move: 'bounce' })` for a moment, then back. Never make her wait for a feeling to finish before she can touch something.
+- `useAfter(when, ms, act)` does one thing later, and forgets it if she leaves.
+- `house` is the one saved record for the whole world: change it with `keep({ hood })`. Add fields if you must, never rename one. New babies and clothes go on the end of their lists.
+- `Room`, `Rug`, `Outlook` and `Bunting` build the set, and `props.tsx` has toys, books, socks, the thought bubble, `Jolt` (a hop each time a number goes up) and `Fly` (puffs and drops).
+- A new room needs a cell in `ROOMS` and its furniture in `House.tsx`, and paint in `PAINTS`. Its game is called `baby-<room>`.
 
 ## The iPad
 

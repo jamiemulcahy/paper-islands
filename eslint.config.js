@@ -32,6 +32,7 @@ export default tseslint.config(
       ],
     },
   },
+  { files: ['src/app/sw.js'], languageOptions: { globals: { ...globals.serviceworker, SAVED: 'readonly' } } },
   {
     // Games stand alone: core and art only, never each other or the hub.
     files: ['src/games/**/*.{ts,tsx}'],

@@ -1,8 +1,8 @@
 /**
- * Cut paper as plain data, so one drawing can be painted into a bitmap for the moving wood or shown as SVG on the map.
+ * Cut paper as plain data, so one drawing can be painted into a bitmap for a moving scene or shown as SVG in a still one.
  * It matches <Paper> from the shared art: stacked soft shadows to the lower right, a thin lit edge, flat colour.
  */
-import { mix, palette, shade } from '../../../art/palette.ts'
+import { mix, palette, shade } from './palette.ts'
 
 /** a b c d e f, as in canvas and SVG. */
 export type Matrix = readonly [number, number, number, number, number, number]
@@ -42,6 +42,15 @@ export function placed(art: Art, x: number, y: number, how: { scale?: number; sc
   const [c, s] = [Math.cos((turn * Math.PI) / 180), Math.sin((turn * Math.PI) / 180)]
   const by: Matrix = [c * scaleX, s * scaleX, -s * scaleY, c * scaleY, x, y]
   return art.map((sheet) => ({ ...sheet, m: times(by, sheet.m) }))
+}
+
+/** Everything that would stick out past one end comes in again at the other, so the band can repeat. */
+export function around(width: number, items: readonly [x: number, reach: number, art: Art][]): Art {
+  return items.flatMap(([x, reach, art]) => [
+    ...placed(art, x, 0),
+    ...(x + reach > width ? placed(art, x - width, 0) : []),
+    ...(x - reach < 0 ? placed(art, x + width, 0) : []),
+  ])
 }
 
 export const FALLOFF = [[0, 1], [0.12, 0.92], [0.26, 0.7], [0.42, 0.43], [0.58, 0.22], [0.74, 0.09], [0.88, 0.02], [1, 0]] as const

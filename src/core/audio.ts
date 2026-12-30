@@ -121,6 +121,25 @@ export const SOUNDS = {
   chirp: together([0, slide(2100, 2700, 0.09, 0.08)], [0.12, slide(2400, 2050, 0.09, 0.1)]),
   /** Moving between places. */
   page: rustle(700, 1500, 0.16, 0.35),
+  /** The baby laughs. */
+  giggle: together(...[0, 0.13, 0.26, 0.4, 0.55].map((delay, i): [number, Player] => [delay, slide(560 + (i % 2) * 90 + i * 22, 760 + (i % 2) * 60, 0.15, 0.1, 'triangle')])),
+  /** A happy little noise. */
+  coo: together([0, slide(420, 560, 0.17, 0.22)], [0.2, slide(560, 470, 0.15, 0.26)]),
+  /** A small complaint, never crying. */
+  grumble: together([0, slide(330, 270, 0.13, 0.24, 'triangle')], [0.28, slide(310, 245, 0.12, 0.32, 'triangle')]),
+  yawn: together([0, slide(330, 560, 0.1, 0.45)], [0.42, slide(550, 230, 0.12, 0.8)]),
+  raspberry: together(...Array.from({ length: 9 }, (_, i): [number, Player] => [i * 0.05, slide(150 - (i % 2) * 34, 96, 0.17, 0.055, 'triangle')])),
+  burp: together(...Array.from({ length: 6 }, (_, i): [number, Player] => [i * 0.055, slide(128 - i * 5, 84, 0.24, 0.07, 'triangle')])),
+  sneeze: together([0, slide(500, 720, 0.1, 0.2)], [0.3, rustle(3600, 1200, 0.26, 0.24)]),
+  pop: slide(360, 980, 0.2, 0.07),
+  splash: together([0, rustle(900, 2600, 0.2, 0.28)], [0.06, slide(300, 700, 0.1, 0.1)], [0.15, slide(420, 900, 0.08, 0.09)]),
+  pour: together([0, rustle(700, 1300, 0.16, 0.9)], [0.2, slide(300, 460, 0.06, 0.12)], [0.5, slide(340, 560, 0.06, 0.12)]),
+  squeak: together([0, slide(900, 1350, 0.12, 0.09, 'triangle')], [0.11, slide(1300, 850, 0.12, 0.12, 'triangle')]),
+  rattle: together(...[0, 0.09, 0.18, 0.3].map((delay): [number, Player] => [delay, rustle(4200, 3000, 0.16, 0.06)])),
+  squish: together([0, rustle(500, 1100, 0.2, 0.14)], [0.05, slide(210, 150, 0.16, 0.12)]),
+  scrub: rustle(1500, 2700, 0.13, 0.18),
+  shutter: together([0, rustle(3000, 1800, 0.16, 0.04)], [0.1, rustle(1800, 2600, 0.14, 0.05)]),
+  tumble: together([0, slide(260, 180, 0.24, 0.1, 'triangle')], [0.09, slide(330, 210, 0.2, 0.1, 'triangle')], [0.2, slide(230, 150, 0.22, 0.12, 'triangle')]),
 } satisfies Record<string, Player>
 
 export type SoundName = keyof typeof SOUNDS

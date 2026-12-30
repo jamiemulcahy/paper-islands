@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { disc } from '../art/cut.ts'
-import { childName, LONGEST_NAME, parseName, useChildName } from '../core/name.ts'
+import { babyName, childName, LONGEST_NAME, parseName, useChildName } from '../core/name.ts'
 import { wakeUp } from '../core/playtime.ts'
 import { changeSettings, PLAYTIME_CHOICES, useSettings } from '../core/settings.ts'
-import { startAfresh, useStore } from '../core/storage.ts'
+import { startAfresh, useStore, type Store } from '../core/storage.ts'
 import { GAMES } from './registry.ts'
 import { makeSum } from './sum.ts'
 
@@ -135,7 +135,12 @@ function Panel({ asleep, onLeave }: { asleep: boolean; onLeave(): void }) {
           </button>
         </section>
       )}
-      <NameField />
+      <NameField id="child-name" label="Child’s first name" store={childName}>
+        Appears on the boat and the village signpost. It’s saved only on this device and never sent anywhere.
+      </NameField>
+      <NameField id="baby-name" label="The baby’s name" store={babyName}>
+        What your child calls the baby in the Baby House. Appears over its front door, and stays on this device too.
+      </NameField>
       <section>
         <Switch on={sound} onChange={(on) => changeSettings({ sound: on })}>
           Sound
@@ -191,15 +196,15 @@ function Panel({ asleep, onLeave }: { asleep: boolean; onLeave(): void }) {
   )
 }
 
-function NameField() {
-  const name = useStore(childName)
+function NameField({ id, label, store, children }: { id: string; label: string; store: Store<string>; children: ReactNode }) {
+  const name = useStore(store)
   return (
     <section>
       <h2>
-        <label htmlFor="child-name">Child’s first name</label>
+        <label htmlFor={id}>{label}</label>
       </h2>
       <input
-        id="child-name"
+        id={id}
         type="text"
         value={name}
         maxLength={LONGEST_NAME}
@@ -207,10 +212,10 @@ function NameField() {
         autoCorrect="off"
         spellCheck={false}
         enterKeyHint="done"
-        onChange={(event) => childName.set(parseName(event.target.value) ?? '')}
+        onChange={(event) => store.set(parseName(event.target.value) ?? '')}
         onKeyDown={(event) => event.key === 'Enter' && event.currentTarget.blur()}
       />
-      <p className="note">Appears on the boat and the village signpost. It’s saved only on this device and never sent anywhere.</p>
+      <p className="note">{children}</p>
     </section>
   )
 }

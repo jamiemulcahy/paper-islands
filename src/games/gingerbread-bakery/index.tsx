@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { distance, Draggable, GameFrame, Guide, HintHand, inFront, numberLine, playNote, playSound, say, Tap, useDrag, useHint, useReducedMotion, useStore, type Drag, type Hint, type Point, type Pose } from '../../core/index.ts'
+import { distance, Draggable, GameFrame, Guide, HintHand, inFront, jolt, numberLine, playNote, playSound, say, Tap, useDrag, useHint, useReducedMotion, useStore, type Drag, type Hint, type Point, type Pose } from '../../core/index.ts'
 import { disc } from '../../art/cut.ts'
 import { mix, palette } from '../../art/palette.ts'
 import { Paper } from '../../art/Paper.tsx'
@@ -56,6 +56,7 @@ export default function GingerbreadBakery() {
   const [read, setRead] = useState(-1)
   const [greeted, setGreeted] = useState(false)
   const [hops, setHops] = useState(0)
+  const [hellos, setHellos] = useState(0)
 
   const making = phase === 'making'
   const party = phase === 'party' || phase === 'done'
@@ -192,7 +193,9 @@ export default function GingerbreadBakery() {
             <g key={`visitor-${turn}`} className="fade" style={{ opacity: phase === 'leaving' ? 0 : 1 }}>
               <ComeIn>
                 <g transform={`translate(${VISITOR.x} ${VISITOR.y})`}>
-                  <Visitor guest={guest} happy={pleased || greeted} />
+                  <Hop count={hellos + (pleased ? 1 : 0)}>
+                    <Visitor guest={guest} happy={pleased || greeted} />
+                  </Hop>
                 </g>
                 <CardMoment on={pointingAtCard} hint={hint} done={() => setRead(turn)}>
                   <Order target={round.target} placed={round.placed} glow={round.short && making} />
@@ -217,6 +220,10 @@ export default function GingerbreadBakery() {
           <g className="fade" style={{ opacity: party ? 0 : 1 }}>
             <Shelf />
             <BakingTray {...TRAY} />
+            {/* Where a button goes. */}
+            <g className="fade" style={{ opacity: making && drag.held && !offering ? 1 : 0 }}>
+              <Rim {...TRAY} r={215} />
+            </g>
             <g className="fade" style={{ opacity: hint.phase === 'glow' && !ready ? 1 : 0 }}>
               <Rim {...DISH} r={208} />
             </g>
@@ -245,6 +252,7 @@ export default function GingerbreadBakery() {
             playSound('tap')
             say(orderLine(round.target))
             setGreeted(true)
+            setHellos((n) => n + 1)
           }}
         >
           {null}
@@ -325,6 +333,17 @@ function ComeIn({ children }: { children: ReactNode }) {
     )
   }, [slide])
   return <g ref={group}>{children}</g>
+}
+
+/** One small hop each time `count` goes up: hello, or thank you. */
+function Hop({ count, children }: { count: number; children: ReactNode }) {
+  const element = useRef<SVGGElement>(null)
+  const seen = useRef(count)
+  useEffect(() => {
+    if (count > seen.current) jolt(element.current, 'hop')
+    seen.current = count
+  }, [count])
+  return <g ref={element}>{children}</g>
 }
 
 /** Lamplight round the edge of the dish or the plate. */

@@ -1,10 +1,10 @@
 /** What she stands on. All of it has the same bright mossy top, so she can see at a glance what will hold her. */
-import { blob, cut, disc, random, slab, snowLine, type XY } from '../../../art/cut.ts'
+import { blob, cut, disc, random, slab, snowLine, scallop, type XY } from '../../../art/cut.ts'
 import { mix, palette, shade } from '../../../art/palette.ts'
 import { GRID, type Mood, type Piece, type Water } from '../sim/trail.ts'
 import { MOODS, type MoodColours } from './moods.ts'
-import { flat, line, paper, placed, type Art } from './sheets.ts'
-import { scallop } from './wood.ts'
+import { flat, line, paper, placed, type Art } from '../../../art/sheets.ts'
+import {  } from './wood.ts'
 
 const DEEP = 1700
 

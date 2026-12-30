@@ -8,7 +8,7 @@ import { parseSettings } from './settings.ts'
 import { createStore, startAfresh } from './storage.ts'
 import { allLines, hasRecording } from './voice.ts'
 
-import.meta.glob('../games/*/lines.ts', { eager: true })
+import.meta.glob(['../games/*/lines.ts', '../worlds/*/lines.ts'], { eager: true })
 import { numberLine } from './lines.ts'
 import { MOONLIGHT, under } from '../art/night.ts'
 

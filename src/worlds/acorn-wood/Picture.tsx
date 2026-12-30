@@ -5,8 +5,8 @@ import { Paper } from '../../art/Paper.tsx'
 import { Halo } from '../../art/scenery.tsx'
 import type { PictureProps } from '../../core/game.ts'
 import { hazelStanding } from '../../games/acorn-wood/art/hazel.ts'
-import { PaperArt } from '../../games/acorn-wood/art/PaperArt.tsx'
-import { placed } from '../../games/acorn-wood/art/sheets.ts'
+import { PaperArt } from '../../art/PaperArt.tsx'
+import { placed } from '../../art/sheets.ts'
 
 const amber = mix('honey', 'ginger', 0.3)
 const rust = mix('ginger', 'berry', 0.42)

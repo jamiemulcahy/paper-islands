@@ -4,7 +4,7 @@ import { parse } from 'acorn'
 import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 
-const dir = new URL('../dist/assets/', import.meta.url).pathname
+const dir = new URL('../dist/', import.meta.url).pathname
 const problems = []
 
 /** Missing from Safari 14.0. React guards the ones it uses, so our own guard patterns look for bare calls. */
@@ -27,7 +27,7 @@ const CSS = [
   [/[;{]\s*(translate|rotate|scale)\s*:/, 'separate transform properties (14.1)'],
 ]
 
-for (const file of readdirSync(dir)) {
+for (const file of ['sw.js', ...readdirSync(join(dir, 'assets')).map((name) => join('assets', name))]) {
   const text = file.endsWith('.js') || file.endsWith('.css') ? readFileSync(join(dir, file), 'utf8') : ''
   const rules = file.endsWith('.js') ? JS : file.endsWith('.css') ? CSS : []
   for (const [pattern, name] of rules) {

@@ -1,0 +1,21 @@
+version: 2
+# npm updates merge themselves once Checks passes: see workflows/dependabot-merge.yml.
+# Security updates ignore the schedule and the cooldown, and come as soon as there is a fix.
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    # Lets a bad or hijacked release be noticed before it reaches us.
+    cooldown:
+      default-days: 7
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ['*']

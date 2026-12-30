@@ -1,33 +1,58 @@
-import { useEffect, useState } from 'react'
-import { disc } from '../../art/cut.ts'
-import { palette } from '../../art/palette.ts'
-import { Paper } from '../../art/Paper.tsx'
-import { Card } from '../../art/scenery.tsx'
-import { BoatMark, CornerButton, HomeMark, SoundButton } from '../../core/frame.tsx'
-import { playSound, say, Tap, timeIsUp, useGoHome, useTimeIsUp } from '../../core/index.ts'
-import { lines } from './lines.ts'
-import { toStage } from './screen.ts'
+/** For games drawn on a canvas that fills the screen, with a map of their own to go home to. */
+import { useEffect, useMemo, useState } from 'react'
+import { disc } from '../art/cut.ts'
+import { palette } from '../art/palette.ts'
+import { Paper } from '../art/Paper.tsx'
+import { Card } from '../art/scenery.tsx'
+import { playSound } from './audio.ts'
+import { BoatMark, CornerButton, HomeMark, SoundButton } from './frame.tsx'
+import { STAGE, type Point } from './geometry.ts'
+import { HintHand, type Hint } from './hints.tsx'
+import { timeIsUp, useTimeIsUp } from './playtime.ts'
+import { useGoHome } from './route.ts'
+import { Tap } from './tap.tsx'
+import { say, type LineId } from './voice.ts'
+
+/** Screen pixels to stage units, for what's drawn on the stage over the moving picture. */
+export function toStage({ x, y }: Point): Point & { scale: number } {
+  const { clientWidth: w, clientHeight: h } = document.documentElement
+  const scale = Math.min(w / STAGE.width, h / STAGE.height) || 1
+  return { x: (x - (w - STAGE.width * scale) / 2) / scale, y: (y - (h - STAGE.height * scale) / 2) / scale, scale }
+}
+
+/** The paper hand, pressing a pad to show what it's for. `at` is in screen pixels. */
+export function PressHand({ at, done }: { at: Point; done(): void }) {
+  const hint = useMemo<Hint>(() => ({ phase: 'show', finish: done, replay: () => undefined }), [done])
+  const { x, y } = toStage(at)
+  return <HintHand hint={hint} from={{ x: x + 6, y: y + 14 }} />
+}
 
 const CARD = 230
 const GAP = 44
 
+export interface ChoicesProps {
+  goodbye: LineId
+  onAgain(): void
+  onHome(): void
+}
+
 /**
- * The shared frame's two choices, with one difference: here home is the map of the wood, where her tree is.
+ * The shared frame's two choices, with one difference: here home is the world's own map.
  * Once playtime is up there is only the boat, straight back to the start page.
  */
-export function Ending({ onAgain, onHome }: { onAgain(): void; onHome(): void }) {
+export function Choices({ goodbye, onAgain, onHome }: ChoicesProps) {
   const leave = useGoHome()
   // Decided once, as the walk ends: a choice never vanishes from under her finger.
   const [timeUp] = useState(timeIsUp)
   const [ready, setReady] = useState(false)
   useEffect(() => {
-    const speak = window.setTimeout(() => say(lines.goodbye), 700)
+    const speak = window.setTimeout(() => say(goodbye), 700)
     const wake = window.setTimeout(() => setReady(true), 900)
     return () => {
       window.clearTimeout(speak)
       window.clearTimeout(wake)
     }
-  }, [])
+  }, [goodbye])
 
   // On the plain earth below the picture, whatever the shape of the screen.
   const { clientWidth, clientHeight } = document.documentElement
@@ -57,7 +82,7 @@ export function Ending({ onAgain, onHome }: { onAgain(): void; onHome(): void })
   )
 }
 
-/** Out of a path, to the map. When playtime is up, all the way out. */
+/** Out of a round, to the map. When playtime is up, all the way out. */
 export function Out({ onHome }: { onHome(): void }) {
   const leave = useGoHome()
   const timeUp = useTimeIsUp()

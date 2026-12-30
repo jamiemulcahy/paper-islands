@@ -1,7 +1,7 @@
 /** Everyone else who lives here. Feet on 0,0, facing right unless it says otherwise. `awake` is their other pose. */
 import { blob, cut, disc, type XY } from '../../../art/cut.ts'
 import { mix, palette, shade } from '../../../art/palette.ts'
-import { flat, light, line, paper, placed, type Art } from './sheets.ts'
+import { flat, light, line, paper, placed, type Art } from '../../../art/sheets.ts'
 
 const CREAM = mix('snow', 'honey', 0.14)
 const INK = palette.night

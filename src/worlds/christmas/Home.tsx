@@ -14,6 +14,7 @@ import { coreLines } from '../../core/lines.ts'
 import { go } from '../../core/route.ts'
 import { Stage } from '../../core/stage.tsx'
 import { Tap } from '../../core/tap.tsx'
+import { markWelcomed, wasWelcomed } from '../../core/welcome.ts'
 import { GrownUps } from '../../app/GrownUps.tsx'
 import { gameIn, GAMES } from '../../app/registry.ts'
 import { Snowfall } from './Snowfall.tsx'
@@ -22,17 +23,15 @@ import { PLOTS, SIGN, Village } from './Village.tsx'
 /** One game to a house. */
 const HOMES = GAMES.flatMap((game) => (game.building && gameIn(game.building) === game ? [{ ...game, building: game.building }] : []))
 
-/** Pip only offers a game on the first visit. Coming home again is a good place to stop, so nothing nudges her. */
-let welcomed = false
-
 export default function Home() {
   const asleep = useBedtime(coreLines.goodnight)
-  const [firstVisit] = useState(() => !welcomed)
+  /** Pip only offers a game on the first visit. Coming home again is a good place to stop, so nothing nudges her. */
+  const [firstVisit] = useState(() => !wasWelcomed('christmas'))
   const hint = useHint(asleep ? null : 'hub', coreLines.welcome, { onlyWhenAsked: !firstVisit })
   const suggestion = HOMES[0] && PLOTS[HOMES[0].building]
 
   useEffect(() => {
-    welcomed = true
+    markWelcomed('christmas')
   }, [])
 
   return (
