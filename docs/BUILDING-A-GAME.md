@@ -119,6 +119,13 @@ Wrap still art in `memo`. Fill `BLEED` with the background, because an upright i
 
 **`<Tap label onTap(at) hit? disabled?>`** is anything touched rather than dragged. It fires on touch-down. `hit` defaults to 160 × 160 around 0,0. Only one finger counts, so quick alternate taps work but chords don't. `anyFinger` lets several of them be pressed at once: for instruments only.
 
+**Answering her** is mostly done for you: `Tap` dips, `Draggable` jumps, lands and rocks, and a touch on nothing leaves a ring. What's left is yours:
+- Light up where a held piece could go, from `drag.held`. In the Baby House that's `<Here x y on>`, drawn behind the place. If finding the place is the puzzle, light them all.
+- `rest="swing"` on a `Draggable` for something hung by its top.
+- `burst(at, { r, tone })` throws a few flecks of paper where something popped or came clean. An accepted drop already does.
+- `jolt(element, 'hop')` moves scenery once, when a `Tap` with nothing inside lies over it.
+- If she has to wait more than a second, something should be visibly happening.
+
 **`useHint(step, line?)`** speaks `line` and demonstrates once when `step` changes, then glows at 8 idle seconds, demonstrates at 16, and goes quiet. Use `hint.phase === 'glow'` to fade in a `<Halo>`. Pass null while things animate and at the end. `{ whenQuiet: ms }` waits for a pause in her playing before introducing the step. `{ insist: true }` shows it once whether or not she pauses: only for the way to the ending. If your game has no natural end, give it one (see "Ending" in the spec) and test it with someone who never stops. **`<HintHand hint from to? >`** is the paper hand: leave out `to` for a tap, and give it a copy of the piece as children. **`<Guide hint {...PipProps}>`** is Pip, who repeats the step when touched. Draw Pip through `Guide`, once.
 
 **Sound:** `playSound('tap' | 'pick' | 'place' | 'drift' | 'chime' | 'lights' | 'chirp' | 'page')`, `playNote(midi)` (72 is the C above middle C). Dragging already plays pick, place and drift. Everything passes a hard cap, so never build your own audio graph, and never write `a.connect(b).connect(c)` in core.
