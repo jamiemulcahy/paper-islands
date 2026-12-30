@@ -3,7 +3,7 @@ import { blob, disc, random, ridge, scallop, type XY } from '../../../art/cut.ts
 import { mix } from '../../../art/palette.ts'
 import type { Mood } from '../sim/trail.ts'
 import { MOODS } from './moods.ts'
-import { flat, light, paper, placed, type Art } from '../../../art/sheets.ts'
+import { around, flat, light, paper, placed, type Art } from '../../../art/sheets.ts'
 import { bush, tree } from './wood.ts'
 
 /** Drawn for a view `w` by `h`, from its top left corner. */
@@ -34,15 +34,6 @@ const cloud = (x: number, y: number, k: number): XY[] =>
 
 export const FAR = { width: 2100, height: 620 } as const
 export const MIDDLE = { width: 2600, height: 860 } as const
-
-/** Everything that would stick out past one end comes in again at the other, so the band can repeat. */
-function around(width: number, items: readonly [x: number, reach: number, art: Art][]): Art {
-  return items.flatMap(([x, reach, art]) => [
-    ...placed(art, x, 0),
-    ...(x + reach > width ? placed(art, x - width, 0) : []),
-    ...(x - reach < 0 ? placed(art, x + width, 0) : []),
-  ])
-}
 
 /** Standing on its lower edge, which is y = 0. */
 export function farArt(mood: Mood): Art {

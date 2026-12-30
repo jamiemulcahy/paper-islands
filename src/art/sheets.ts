@@ -44,6 +44,15 @@ export function placed(art: Art, x: number, y: number, how: { scale?: number; sc
   return art.map((sheet) => ({ ...sheet, m: times(by, sheet.m) }))
 }
 
+/** Everything that would stick out past one end comes in again at the other, so the band can repeat. */
+export function around(width: number, items: readonly [x: number, reach: number, art: Art][]): Art {
+  return items.flatMap(([x, reach, art]) => [
+    ...placed(art, x, 0),
+    ...(x + reach > width ? placed(art, x - width, 0) : []),
+    ...(x - reach < 0 ? placed(art, x + width, 0) : []),
+  ])
+}
+
 export const FALLOFF = [[0, 1], [0.12, 0.92], [0.26, 0.7], [0.42, 0.43], [0.58, 0.22], [0.74, 0.09], [0.88, 0.02], [1, 0]] as const
 
 const rgba = (hex: string, alpha: number) => `rgba(${[1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(',')},${alpha})`
