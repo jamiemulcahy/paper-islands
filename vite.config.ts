@@ -1,3 +1,5 @@
+import { createHash } from 'node:crypto'
+import { readFileSync } from 'node:fs'
 import react from '@vitejs/plugin-react'
 import { defineConfig, type Plugin } from 'vitest/config'
 import { config as site } from './src/config.ts'
@@ -39,9 +41,32 @@ function siteIdentity(): Plugin {
   }
 }
 
+/** Emits sw.js, which holds the finished page and the names of its files, so the app opens offline. */
+function offline(): Plugin {
+  return {
+    name: 'offline',
+    apply: 'build',
+    enforce: 'post', // After index.html has been written.
+    generateBundle(_, bundle) {
+      const html = bundle['index.html']
+      if (html?.type !== 'asset') this.error('offline: no index.html to save')
+      const page = String(html.source)
+      // Every browser that has service workers reads woff2, so the older woff copies are left out.
+      const files = Object.keys(bundle).filter((name) => /^assets\/.+\.(js|css|woff2)$/.test(name)).sort()
+      const worker = readFileSync(new URL('./src/app/sw.js', import.meta.url), 'utf8')
+      const version = createHash('sha256').update(JSON.stringify([page, files, worker])).digest('hex').slice(0, 12)
+      this.emitFile({
+        type: 'asset',
+        fileName: 'sw.js',
+        source: `const SAVED = ${JSON.stringify({ version, page, files })}\n${worker}`,
+      })
+    },
+  }
+}
+
 export default defineConfig({
   base: './',
-  plugins: [react(), siteIdentity()],
+  plugins: [react(), siteIdentity(), offline()],
   // Reachable from the iPad on the home network.
   server: { host: true },
   preview: { host: true },
