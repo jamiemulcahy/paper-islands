@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { Halo } from '../art/scenery.tsx'
+import { burst } from './answers.tsx'
 import { playSound } from './audio.ts'
 import { clamp, distance, MIN_TARGET, type Point } from './geometry.ts'
-import { prefersReducedMotion, tween } from './motion.ts'
+import { jolt, prefersReducedMotion, tween, type JoltName } from './motion.ts'
 import { claimPointer, releasePointer } from './pointer.ts'
 import { useStage, type StageTools } from './stage.tsx'
 
@@ -52,6 +53,8 @@ interface Registered {
   position(): Point
   /** False while the piece is `disabled`: it can't be picked up by any route. */
   ready(): boolean
+  /** Half its width. */
+  reach(): number
 }
 
 class DragController {
@@ -63,6 +66,8 @@ class DragController {
   private pieces = new Map<string, Registered>()
   private stage: StageTools | null = null
   private held: Held | null = null
+  /** Let go, but not yet at rest: whether it was taken where she put it, and where that was. */
+  private falling = new Map<string, { taken: boolean; at: Point }>()
   private pointer: number | null = null
   private start: Point = { x: 0, y: 0 }
   private grip: Point = { x: 0, y: 0 }
@@ -81,6 +86,10 @@ class DragController {
     this.pieces.set(id, piece)
     return () => {
       this.pieces.delete(id)
+      // The game took it away as she put it down, into a bowl or onto the baby. That shows where she let go.
+      const fall = this.falling.get(id)
+      this.falling.delete(id)
+      if (fall?.taken) burst(fall.at, { r: piece.reach() })
       this.settled.delete(id)
       this.raised = this.raised.filter((other) => other !== id)
       if (this.held?.id === id) this.cancel()
@@ -123,6 +132,7 @@ class DragController {
       // The pointer has already gone. The up or cancel event tidies up.
     }
     this.settled.delete(id)
+    this.falling.delete(id)
     this.raised = [...this.raised.filter((other) => other !== id), id]
     this.setHeld({ id, mode: 'drag' })
     if (!this.again) {
@@ -135,6 +145,13 @@ class DragController {
     this.held = held
     this.tidy()
     this.onChange({ held, frontId: this.frontId, raised: this.raised })
+  }
+
+  /** It has arrived. True if this is where she put it, false if it came back, null if she never let go of it. */
+  land(id: string): boolean | null {
+    const fall = this.falling.get(id)
+    this.falling.delete(id)
+    return fall?.taken ?? null
   }
 
   /** A raised piece has finished its glide. */
@@ -219,6 +236,7 @@ class DragController {
     this.options.onMove?.(id, null)
     const accepted = this.options.onDrop(id, at)
     playSound(accepted ? 'place' : 'drift')
+    this.falling.set(id, { taken: accepted, at })
     this.setHeld(null)
     return accepted
   }
@@ -229,6 +247,7 @@ class DragController {
     this.options.onMove?.(this.held.id, null)
     if (this.pointer !== null) releasePointer(this.pointer)
     this.pointer = null
+    this.falling.set(this.held.id, { taken: false, at: this.start })
     this.setHeld(null)
   }
 }
@@ -265,13 +284,15 @@ export interface DraggableProps {
   lift?: number
   /** Fade in when first drawn, for a piece that refills a tray. */
   arrive?: boolean
+  /** How it comes to rest: a soft squash, or a swing for something hung up by its top. */
+  rest?: 'land' | 'swing'
   disabled?: boolean
   /** The piece, drawn around 0,0. */
   children: ReactNode
 }
 
 export function Draggable(props: DraggableProps) {
-  const { drag, id, pose, label, size = MIN_TARGET, lift = 1.14, arrive, disabled = false, children } = props
+  const { drag, id, pose, label, size = MIN_TARGET, lift = 1.14, arrive, rest = 'land', disabled = false, children } = props
   const { controller } = drag
   const stage = useStage()
   const element = useRef<SVGGElement>(null)
@@ -280,6 +301,9 @@ export function Draggable(props: DraggableProps) {
   const at = useRef<Point | null>(null)
   const stopGlide = useRef<() => void>(() => undefined)
   const ready = useRef(!disabled)
+  const reach = useRef(size / 2)
+  /** The drawing, once in its place and once in the copy on top: whichever shows, she sees it move. */
+  const drawn = useRef(new Set<SVGGElement>())
   const held = drag.held?.id === id
   const raised = stage.top !== null && drag.raised.includes(id)
   const { x, y, scale = 1, rotate = 0 } = pose
@@ -295,14 +319,27 @@ export function Draggable(props: DraggableProps) {
   }, [raised, put])
   useLayoutEffect(() => {
     ready.current = !disabled
-  }, [disabled])
+    reach.current = size / 2
+  }, [disabled, size])
   useLayoutEffect(() => {
     const moveTo = (point: Point) => {
       stopGlide.current()
       put(point)
     }
-    return controller.register(id, { moveTo, position: () => at.current ?? { x: 0, y: 0 }, ready: () => ready.current })
+    return controller.register(id, { moveTo, position: () => at.current ?? { x: 0, y: 0 }, ready: () => ready.current, reach: () => reach.current })
   }, [controller, id, put])
+
+  const collect = useCallback((element: SVGGElement | null) => {
+    const all = drawn.current
+    if (!element) return
+    all.add(element)
+    return () => void all.delete(element)
+  }, [])
+  const move = useCallback((name: JoltName) => drawn.current.forEach((element) => jolt(element, name)), [])
+  const carried = held && drag.held?.mode === 'carry'
+  useEffect(() => {
+    if (carried) move('ready')
+  }, [carried, move])
 
   useLayoutEffect(() => {
     if (held) return stopGlide.current()
@@ -313,12 +350,21 @@ export function Draggable(props: DraggableProps) {
       if (arrive) element.current?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 500, easing: 'ease-out' })
       return show({ x, y })
     }
+    const arrived = () => {
+      const taken = controller.land(id)
+      if (taken === null) return
+      if (taken) burst({ x, y }, { r: reach.current })
+      move(taken || rest === 'swing' ? rest : 'rock')
+    }
     const gap = distance(from, { x, y })
-    if (gap < 1) return show({ x, y })
+    if (gap < 1) {
+      show({ x, y })
+      return arrived()
+    }
     const ms = prefersReducedMotion() ? 160 : clamp(260 + gap * 0.4, 260, LONGEST_GLIDE)
-    stopGlide.current = tween(ms, (t) => show({ x: from.x + (x - from.x) * t, y: from.y + (y - from.y) * t }))
+    stopGlide.current = tween(ms, (t) => show({ x: from.x + (x - from.x) * t, y: from.y + (y - from.y) * t }), arrived)
     return () => stopGlide.current()
-  }, [held, x, y, arrive, put])
+  }, [held, x, y, arrive, rest, put, move, controller, id])
   useEffect(() => {
     if (held || !raised) return
     const id2 = window.setTimeout(() => controller.settle(id), LONGEST_GLIDE + 20)
@@ -329,11 +375,11 @@ export function Draggable(props: DraggableProps) {
   const resting = `rotate(${rotate}deg) scale(${scale})`
   const look = (
     <>
-      <g className="fade" style={{ opacity: held && drag.held?.mode === 'carry' ? 1 : 0 }}>
+      <g className="fade" style={{ opacity: carried ? 1 : 0 }}>
         <Halo x={0} y={0} r={size2 * 1.35} strength={1.4} />
       </g>
       <Lifting from={resting} to={held ? `rotate(0deg) scale(${scale * lift})` : resting} rises={raised}>
-        {children}
+        <g ref={collect}>{children}</g>
       </Lifting>
     </>
   )
@@ -346,7 +392,7 @@ export function Draggable(props: DraggableProps) {
         role="button"
         aria-label={label}
         aria-disabled={disabled}
-        onPointerDown={disabled ? undefined : (event) => controller.begin(event, id, stage)}
+        onPointerDown={disabled ? () => move('rock') : (event) => controller.begin(event, id, stage)}
       >
         {/* Kept here, unseen, while the copy is on top: this is what her finger landed on, so it must stay put. */}
         <g opacity={raised ? 0 : undefined}>{look}</g>

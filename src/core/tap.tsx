@@ -1,5 +1,6 @@
-import { useEffect, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react'
-import { MIN_TARGET, type Point } from './geometry.ts'
+import { useRef, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react'
+import { clamp, MIN_TARGET, type Point } from './geometry.ts'
+import { prefersReducedMotion } from './motion.ts'
 import { claimPointer } from './pointer.ts'
 import { useStage } from './stage.tsx'
 
@@ -21,37 +22,39 @@ const HALF = MIN_TARGET / 2
 /** Anything on the stage that does something when touched. Any mouse button counts. */
 export function Tap({ label, onTap, disabled = false, anyFinger = false, children, hit }: TapProps) {
   const stage = useStage()
-  /** The finger holding it down. */
-  const [pressed, setPressed] = useState<number | null>(null)
+  const inside = useRef<SVGGElement>(null)
   const area = hit ?? { x: -HALF, y: -HALF, width: MIN_TARGET, height: MIN_TARGET }
 
-  useEffect(() => {
-    if (pressed === null) return
-    const lift = (event: Event) => (event as globalThis.PointerEvent).pointerId === pressed && setPressed(null)
-    window.addEventListener('pointerup', lift)
-    window.addEventListener('pointercancel', lift)
-    return () => {
-      window.removeEventListener('pointerup', lift)
-      window.removeEventListener('pointercancel', lift)
+  const cx = area.x + area.width / 2
+  const cy = area.y + area.height / 2
+  /** Dips and springs back, all of it seen even when the touch was only a moment. One that can't be used now rocks instead. */
+  const answer = () => {
+    if (prefersReducedMotion()) {
+      if (!disabled) inside.current?.animate([{ opacity: 1 }, { opacity: 0.7 }, { opacity: 1 }], { duration: 260 })
+      return
     }
-  }, [pressed])
+    const about = (move: string) => ({ transform: `translate(${cx}px, ${cy}px) ${move} translate(${-cx}px, ${-cy}px)` })
+    // The same distance at the edge for a button as for a whole baby.
+    const dip = clamp(15 / Math.max(area.width, area.height), 0.02, 0.09)
+    const moves = disabled ? ['rotate(0deg)', 'rotate(-3deg)', 'rotate(2.5deg)', 'rotate(0deg)'] : ['scale(1)', `scale(${1 - dip})`, `scale(${1 + dip * 0.5})`, 'scale(1)']
+    inside.current?.animate(moves.map(about), { duration: 320, easing: 'ease-out' })
+  }
 
   const press = (event: PointerEvent) => {
-    if (disabled) return
+    if (disabled) return answer()
     // Claimed even here, so while one of these is held nothing else on the stage takes a second finger.
     const first = claimPointer(event)
     if (!first && !anyFinger) return
-    setPressed(event.pointerId)
+    answer()
     onTap(stage.toStage(event.clientX, event.clientY))
   }
   const key = (event: KeyboardEvent) => {
     if (disabled || event.repeat || (event.key !== 'Enter' && event.key !== ' ')) return
     event.preventDefault()
-    onTap({ x: area.x + area.width / 2, y: area.y + area.height / 2 })
+    answer()
+    onTap({ x: cx, y: cy })
   }
 
-  const cx = area.x + area.width / 2
-  const cy = area.y + area.height / 2
   return (
     <g
       className={disabled ? undefined : 'tappable'}
@@ -63,7 +66,7 @@ export function Tap({ label, onTap, disabled = false, anyFinger = false, childre
       onPointerDown={press}
       onKeyDown={key}
     >
-      <g transform={pressed !== null ? `translate(${cx} ${cy}) scale(0.97) translate(${-cx} ${-cy})` : undefined}>{children}</g>
+      <g ref={inside}>{children}</g>
       <rect {...area} fill="transparent" />
     </g>
   )

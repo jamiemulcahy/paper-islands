@@ -3,6 +3,7 @@ import { disc, slab } from '../art/cut.ts'
 import { mix, palette, shade } from '../art/palette.ts'
 import { Paper } from '../art/Paper.tsx'
 import { Card } from '../art/scenery.tsx'
+import { Answers } from './answers.tsx'
 import { playSound } from './audio.ts'
 import type { Point } from './geometry.ts'
 import { timeIsUp } from './playtime.ts'
@@ -152,6 +153,7 @@ export function GameFrame({ ended, goodbye, onAgain, endingAt = { x: 800, y: 760
       <Stage {...stage}>
         {children}
         {ended && <Ending goodbye={goodbye} onAgain={onAgain} at={endingAt} scale={endingScale} />}
+        <Answers />
       </Stage>
       {!ended && <HomeButton />}
       <SoundButton />

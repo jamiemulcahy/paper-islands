@@ -1,3 +1,4 @@
+export { burst } from './answers.tsx'
 export { playNote, playSound, type SoundName } from './audio.ts'
 export { Draggable, inFront, useDrag, type Drag, type Pose } from './drag.tsx'
 export { GameFrame } from './frame.tsx'
@@ -6,7 +7,7 @@ export { BLEED, clamp, distance, LOWEST_TARGET, MIN_TARGET, nearest, STAGE, type
 export { Guide } from './guide.tsx'
 export { HintHand, useHint, type Hint, type HintPhase } from './hints.tsx'
 export { numberLine } from './lines.ts'
-export { useReducedMotion } from './motion.ts'
+export { jolt, useReducedMotion } from './motion.ts'
 export { timeIsUp, useTimeIsUp } from './playtime.ts'
 export { useGoHome } from './route.ts'
 export { createStore, useStore, type Store } from './storage.ts'
