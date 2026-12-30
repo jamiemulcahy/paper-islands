@@ -165,7 +165,7 @@ export default function PackTheSleigh() {
 
       {/* Every empty space warms a little while she holds a present. Which one it fits is for her to see. */}
       {!full && (
-        <g className="fade" style={{ opacity: drag.held ? 0.38 : 0 }} pointerEvents="none">
+        <g className="fade" style={{ opacity: drag.held ? 0.6 : 0 }} pointerEvents="none">
           {load.slots
             .filter((slot) => !Object.values(round.packed).includes(slot.id))
             .map((slot) => (
