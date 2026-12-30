@@ -38,7 +38,7 @@ const TRICKS: readonly { mood: Mood; sound: SoundName; move: 'bounce' | 'wriggle
 ]
 
 export default function Home() {
-  const asleep = useBedtime(lines.goodnight)
+  const asleep = useBedtime()
   const saved = useStore(house)
   const [choosing, setChoosing] = useState(() => house.get().look === null)
   if (choosing && !asleep) return <ChooseBaby onChosen={() => setChoosing(false)} />
@@ -137,7 +137,7 @@ function Inside({ asleep, saved, onPram }: { asleep: boolean; saved: ReturnType<
         {middle && <HintHand hint={hint} from={middle} />}
       </Stage>
       <StartButton />
-      <GrownUps asleep={asleep} besideButton />
+      <GrownUps asleep={asleep} besideButton signLow />
       {!asleep && <SoundButton />}
     </>
   )

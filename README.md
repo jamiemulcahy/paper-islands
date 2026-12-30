@@ -6,7 +6,7 @@ Sail to an island and play. There's a snowy **Christmas Village** with four quie
 
 - No reading needed. No scores, timers on show, adverts, accounts or tracking.
 - Works on tablets as old as iPadOS 14, and in current browsers. On an iPad, use Share > Add to Home Screen to open it like an app. After it has been opened once online, it works with no connection.
-- Everything a child makes stays on the device. Grown-ups' settings are behind the small gate, top left: hold it for three seconds.
+- Everything a child makes stays on the device. Grown-ups' settings are behind the small gate, top left: hold it for three seconds. When playtime is up, the gate is on the sign in the middle.
 
 ## Run it
 

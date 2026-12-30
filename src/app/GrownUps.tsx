@@ -11,13 +11,38 @@ import { makeSum } from './sum.ts'
 const HOLD_MS = 3000
 const NOTE_MS = 4000
 
-/** The way in for a parent: a small quiet mark, held for three seconds, then a sum written in words. */
-export function GrownUps({ asleep, besideButton = false }: { asleep: boolean; besideButton?: boolean }) {
+interface GrownUpsProps {
+  asleep: boolean
+  /** Something else has the corner, so the gate goes next to it. */
+  besideButton?: boolean
+  /** Hang the bedtime sign at the bottom, where whoever is asleep is at the top. */
+  signLow?: boolean
+}
+
+/**
+ * The way in for a parent: a small quiet mark, held for three seconds, then a sum written in words. Once playtime is
+ * up it moves onto a sign in the middle, so that any grown-up she hands it to can see what has happened and what to do.
+ */
+export function GrownUps({ asleep, besideButton = false, signLow = false }: GrownUpsProps) {
   const [stage, setStage] = useState<'shut' | 'sum' | 'open'>('shut')
   const shut = () => setStage('shut')
   return (
     <>
-      <HoldButton onHeld={() => setStage('sum')} beside={besideButton} />
+      {asleep ? (
+        <div className={signLow ? 'bedtime low' : 'bedtime'}>
+          <div className="bedtime-sign">
+            <svg className="bedtime-moon" viewBox="-50 -50 100 100" aria-hidden>
+              <path d="M12 -42A43 43 0 1 0 40 20A36 36 0 0 1 12 -42Z" />
+              <path d="M-26 6Q-19 13 -12 6M-13 20Q-7 24 -1 20" className="bedtime-face" />
+            </svg>
+            <h1>Playtime is over</h1>
+            <p>Everyone’s gone to bed, because the playtime limit has been reached.</p>
+            <HoldButton onHeld={() => setStage('sum')} place="sign" />
+          </div>
+        </div>
+      ) : (
+        <HoldButton onHeld={() => setStage('sum')} place={besideButton ? 'beside' : 'corner'} />
+      )}
       {stage !== 'shut' && (
         <div className="grownups" data-scroll="" role="dialog" aria-label="Grown-ups">
           <div className="sheet">{stage === 'sum' ? <SumGate onPass={() => setStage('open')} onLeave={shut} /> : <Panel asleep={asleep} onLeave={shut} />}</div>
@@ -27,7 +52,9 @@ export function GrownUps({ asleep, besideButton = false }: { asleep: boolean; be
   )
 }
 
-function HoldButton({ onHeld, beside }: { onHeld(): void; beside: boolean }) {
+function HoldButton({ onHeld, place }: { onHeld(): void; place: 'corner' | 'beside' | 'sign' }) {
+  const onSign = place === 'sign'
+  const beside = place === 'beside'
   const [holding, setHolding] = useState(false)
   /** Let go too soon: say what it wants, quietly, for a little while. Counts up so each try gets its full time. */
   const [tries, setTries] = useState(0)
@@ -57,7 +84,7 @@ function HoldButton({ onHeld, beside }: { onHeld(): void; beside: boolean }) {
     <>
       <button
         type="button"
-        className={beside ? 'corner corner-left hold beside' : 'corner corner-left hold'}
+        className={onSign ? 'hold on-sign' : beside ? 'corner corner-left hold beside' : 'corner corner-left hold'}
         data-corner=""
         data-holding={holding || undefined}
         aria-label="Grown-ups: hold for three seconds"
@@ -75,10 +102,17 @@ function HoldButton({ onHeld, beside }: { onHeld(): void; beside: boolean }) {
           {/* A garden gate. */}
           <path d="M-17 14V-10L-13 -14L-9 -10V14ZM-4 14V-15L0 -19L4 -15V14ZM9 14V-10L13 -14L17 -10V14ZM-20 -6H20V-2H-20ZM-20 5H20V9H-20Z" className="hold-mark" />
         </svg>
+        {onSign && (
+          <span>
+            <b>Grown-ups:</b> {tries !== told ? 'keep holding for 3 seconds' : 'hold here for 3 seconds to wake everyone up'}
+          </span>
+        )}
       </button>
-      <p className={beside ? 'hold-note beside' : 'hold-note'} role="status" data-shown={tries !== told || undefined}>
-        {tries !== told && 'Grown-ups: hold for 3 seconds'}
-      </p>
+      {!onSign && (
+        <p className={beside ? 'hold-note beside' : 'hold-note'} role="status" data-shown={tries !== told || undefined}>
+          {tries !== told && 'Grown-ups: hold for 3 seconds'}
+        </p>
+      )}
     </>
   )
 }
@@ -124,7 +158,7 @@ function Panel({ asleep, onLeave }: { asleep: boolean; onLeave(): void }) {
       <h1>For grown-ups</h1>
       {asleep && (
         <section>
-          <p>Everything is asleep because playtime is over.</p>
+          <p>Everything is asleep because the {playtime}-minute playtime is over. Waking everyone starts the count again.</p>
           <button
             type="button"
             className="wide"
