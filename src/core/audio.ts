@@ -186,6 +186,71 @@ export function playNote(midi: number): void {
   play(bellNote(midi, 0.26, 1.8))
 }
 
+const fetched = new Map<string, ArrayBuffer>()
+const decoded = new Map<string, AudioBuffer>()
+
+async function bytesOf(url: string): Promise<ArrayBuffer> {
+  const known = fetched.get(url)
+  if (known) return known
+  const response = await fetch(url)
+  if (!response.ok) throw new Error(`No recording: ${response.status}`)
+  const bytes = await response.arrayBuffer()
+  fetched.set(url, bytes)
+  return bytes
+}
+
+/** Only finished buffers are kept: decoding that was cut off when the iPad locked is simply tried again next time. */
+async function bufferOf(url: string, ctx: AudioContext): Promise<AudioBuffer> {
+  const known = decoded.get(url)
+  if (known) return known
+  const bytes = await bytesOf(url)
+  // Safari 14.0 has only the callback form. Decoding empties what it's given, so it gets a copy.
+  const buffer = await new Promise<AudioBuffer>((resolve, reject) => {
+    const result = ctx.decodeAudioData(bytes.slice(0), resolve, reject) as Promise<AudioBuffer> | undefined
+    result?.catch(reject)
+  })
+  decoded.set(url, buffer)
+  return buffer
+}
+
+/** A line that takes longer than this to arrive is dropped: by then she's doing something else. */
+const TOO_LATE = 2500
+
+/** Plays a recorded line at the same capped level as everything else. Returns how to stop it, even before it starts. */
+export function playRecording(url: string): () => void {
+  let stopped = false
+  let source: AudioBufferSourceNode | null = null
+  wakeAudio()
+  const ctx = context
+  const asked = Date.now()
+  if (ctx)
+    bufferOf(url, ctx)
+      .then((buffer) => {
+        if (stopped || ctx !== context || ctx.state !== 'running' || Date.now() - asked > TOO_LATE) return
+        // Speech goes round the shared squeeze, which would roughen it. The straight curve scales it and is still a hard cap.
+        const cap = ctx.createWaveShaper()
+        cap.curve = new Float32Array([-PEAK, 0, PEAK])
+        source = ctx.createBufferSource()
+        source.buffer = buffer
+        wire(source, cap, ctx.destination)
+        source.start()
+      })
+      .catch(() => undefined) // Offline, or a format this device can't read. The hand still shows the move.
+  return () => {
+    stopped = true
+    try {
+      source?.stop()
+    } catch {
+      // Already over.
+    }
+  }
+}
+
+/** Fetches lines she may hear soon, so they start at once. */
+export function preloadRecordings(urls: readonly string[]): void {
+  urls.forEach((url) => void bytesOf(url).catch(() => undefined))
+}
+
 function forget(): void {
   try {
     settle(context?.close())

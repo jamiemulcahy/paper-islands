@@ -17,4 +17,4 @@ npm run dev
 
 `npm test` runs the logic tests, and `npm run test:e2e` the browser tests (needs Google Chrome). Pushing to `main` deploys to GitHub Pages. The design rules are in [docs/SPEC.md](docs/SPEC.md).
 
-All art and sound is made in code. The typeface is [Andika](https://software.sil.org/andika/) by SIL, under the Open Font License.
+All art and sound effects are made in code. The voice is by [elevenlabs.io](https://elevenlabs.io). The typeface is [Andika](https://software.sil.org/andika/) by SIL, under the Open Font License.

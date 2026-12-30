@@ -123,7 +123,7 @@ Wrap still art in `memo`. Fill `BLEED` with the background, because an upright i
 
 **Sound:** `playSound('tap' | 'pick' | 'place' | 'drift' | 'chime' | 'lights' | 'chirp' | 'page')`, `playNote(midi)` (72 is the C above middle C). Dragging already plays pick, place and drift. Everything passes a hard cap, so never build your own audio graph, and never write `a.connect(b).connect(c)` in core.
 
-**Voice:** `say(lines.x)` replaces whatever is being said, so leave about 2.5 seconds between lines. `say(numberLine(3))` says "Three". Eight words a sentence at most; a test checks. Often there is no voice at all.
+**Voice:** `say(lines.x)` replaces whatever is being said, so leave about 2.5 seconds between lines. `say(numberLine(3))` says "Three". Eight words a sentence at most; a test checks. Each line needs a recording in `src/voice` (see "Voice" in the spec). Often there is no voice at all.
 
 **Saving:** `createStore<T>(id, { kind: 'made', fallback, parse })` and `useStore(store)`. `parse(raw: unknown)` must turn anything at all into a safe value or null. Use `kind: 'made'` for what she makes (a grown-up can clear it) and save as she goes, so leaving mid-game is harmless. Difficulty can be kept as `kind: 'setting'` with `difficulty: true`, so a grown-up's reset puts it back too.
 
@@ -157,7 +157,7 @@ Don't:
 - Use SVG filters, blend modes, gradients (light is `Halo`) or `<a>` links. Lint stops filters, gradients and links.
 - Leave anything looping while she plays. Snow stays in the hub.
 - Put CSS animations on pieces in an `inFront` list: moving them in the page restarts the animation.
-- Assume sound, speech or storage worked.
+- Assume sound, voice or storage worked.
 
 `npm run build` fails if something newer than Safari 14.0 gets through. It can't catch everything: check caniuse for any browser feature not already used here.
 

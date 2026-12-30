@@ -12,7 +12,7 @@ Ten minutes on a real iPad, before a child plays. The likeliest problems come fi
 6. **Smoothness.** In Snowy Bells, ring quickly with both hands. In Trim the Tree, switch on the lights. *Good:* bells answer at once, and the room darkens smoothly without a freeze.
 7. **After locking.** While in a game, lock the iPad for ten seconds, unlock it and tap something. *Good:* the game is where you left it, and sound is back by the second touch.
 8. **Little hands.** Rest a palm on the bottom edge and drag with a finger. Then try to scroll, pinch and double-tap. *Good:* the drag works, and the page never moves or zooms.
-9. **Pip's voice.** Tap Pip in any game. *Good:* a clear British voice. If there's none, the pointing hand should still show what to do. More voices are under Settings > Accessibility > Spoken Content.
+9. **Pip's voice.** Tap Pip in any game. *Good:* a warm, clear British voice, about as loud as the other sounds, that starts at once. With the voice off, the pointing hand should still show what to do.
 10. **An ending.** Finish Pack the Sleigh and tap the little house. *Good:* the sleigh stops on the hill at dusk, two cards appear, and the sleigh is outside the barn in the village.
 11. **It remembers.** Close the app fully and open it from the icon again. *Good:* the sleigh is still there. (Safari and the Home Screen app each keep their own, so use the icon from now on.)
 12. **Playtime.** Hold the small gate, top left on the start page or in the village, for 3 seconds, answer the sum, and choose a playtime. *Good:* a short tap only shows "Grown-ups: hold for 3 seconds"; a full hold opens the sum.

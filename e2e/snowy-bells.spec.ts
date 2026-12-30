@@ -200,7 +200,7 @@ test('plays through muted, with reduced motion and storage blocked', async ({ pa
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.addInitScript(() => {
     Object.defineProperty(window, 'localStorage', { get: () => { throw new DOMException('blocked', 'SecurityError') } })
-    Object.defineProperty(window, 'speechSynthesis', { value: undefined })
+    Object.defineProperty(window, 'AudioContext', { value: undefined })
   })
   const heard = await listen(page)
   await open(page)
