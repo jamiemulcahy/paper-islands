@@ -259,7 +259,7 @@ test('plays with reduced motion, no voice, no storage and no sound', async ({ pa
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.addInitScript(() => {
     Object.defineProperty(window, 'localStorage', { get: () => { throw new DOMException('blocked', 'SecurityError') } })
-    Object.defineProperty(window, 'speechSynthesis', { value: undefined })
+    Object.defineProperty(window, 'AudioContext', { value: undefined })
     Object.defineProperty(window, 'AudioContext', { value: undefined })
   })
   await page.goto('/#/play/baby-play')

@@ -6,9 +6,9 @@ import { claimPointer, releasePointer } from './pointer.ts'
 import { parseHash } from './route.ts'
 import { parseSettings } from './settings.ts'
 import { createStore, startAfresh } from './storage.ts'
-import { allLines, chooseVoice } from './voice.ts'
+import { allLines, hasRecording } from './voice.ts'
 
-import.meta.glob('../games/*/lines.ts', { eager: true })
+import.meta.glob(['../games/*/lines.ts', '../worlds/*/lines.ts'], { eager: true })
 import { numberLine } from './lines.ts'
 import { MOONLIGHT, under } from '../art/night.ts'
 
@@ -109,11 +109,8 @@ describe('playtime', () => {
 })
 
 describe('voice', () => {
-  const voice = (name: string, lang: string, localService = true) => ({ name, lang, localService })
-  it('only ever uses a UK voice on the device', () => {
-    expect(chooseVoice([voice('Google UK English Female', 'en-GB', false), voice('Samantha', 'en-US')])).toBeNull()
-    expect(chooseVoice([voice('Daniel', 'en-GB')])?.name).toBe('Daniel')
-    expect(chooseVoice([voice('Daniel', 'en-GB'), voice('Martha', 'en_GB')])?.name).toBe('Martha')
+  it('has a recording for every line', () => {
+    expect([...allLines().keys()].filter((id) => !hasRecording(id))).toEqual([])
   })
   it('counts from one to ten', () => {
     expect(allLines().get(numberLine(1))).toBe('One')

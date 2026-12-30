@@ -91,6 +91,8 @@ test('opens and plays with no connection, however it is opened', async ({ page, 
   await again.goto(url)
   await expect(island(again)).toBeVisible()
   expect(await again.evaluate(async () => (await document.fonts.load('700 20px Andika')).length)).toBeGreaterThan(0)
+  // Pip's voice comes too.
+  expect(await again.evaluate(async () => (await (await caches.open((await caches.keys())[0] ?? '')).keys()).filter(({ url }) => url.endsWith('.mp3')).length)).toBeGreaterThan(90)
   await again.goto(`${url}#/play/snowy-bells`)
   await again.reload()
   await expect(again.getByRole('button', { name: 'Home' })).toBeVisible()

@@ -52,7 +52,7 @@ function offline(): Plugin {
       if (html?.type !== 'asset') this.error('offline: no index.html to save')
       const page = String(html.source)
       // Every browser that has service workers reads woff2, so the older woff copies are left out.
-      const files = Object.keys(bundle).filter((name) => /^assets\/.+\.(js|css|woff2)$/.test(name)).sort()
+      const files = Object.keys(bundle).filter((name) => /^assets\/.+\.(js|css|woff2|mp3)$/.test(name)).sort()
       const worker = readFileSync(new URL('./src/app/sw.js', import.meta.url), 'utf8')
       const version = createHash('sha256').update(JSON.stringify([page, files, worker])).digest('hex').slice(0, 12)
       this.emitFile({

@@ -17,4 +17,4 @@ npm run dev
 
 `npm test` runs the logic tests, and `npm run test:e2e` the browser tests (needs Google Chrome). Changes reach `main` by pull request once both pass, and `main` deploys to GitHub Pages. Dependency updates from Dependabot merge themselves when the tests pass. The design rules are in [docs/SPEC.md](docs/SPEC.md).
 
-All art and sound is made in code. The typeface is [Andika](https://software.sil.org/andika/) by SIL, under the Open Font License.
+All art and sound effects are made in code. The voice is by [elevenlabs.io](https://elevenlabs.io). The typeface is [Andika](https://software.sil.org/andika/) by SIL, under the Open Font License.

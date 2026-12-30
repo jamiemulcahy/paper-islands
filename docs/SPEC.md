@@ -79,7 +79,7 @@ Type: **Andika** (SIL Open Font License, made for early readers), self-hosted.
 
 ## Copyright
 
-Everything is original or in the public domain: art drawn in code, sound synthesised in code. No characters, names, logos, lookalikes, art or audio from films, TV, toys or other games.
+Everything is original or in the public domain: art drawn in code, sound synthesised in code. The one exception is Pip's voice, made with ElevenLabs and credited in the grown-ups' area. No characters, names, logos, lookalikes, art or audio from films, TV, toys or other games.
 
 - **Fine:** Father Christmas in general, reindeer in general, gingerbread, snowmen, robins, nativity stories.
 - **Not fine:** Rudolph and Frosty (character and song), Elf on the Shelf, The Snowman, The Grinch, anything Disney, Paw Patrol, Bluey, Peppa.
@@ -198,13 +198,13 @@ The hub is a snowy village at dusk. Each game is a building with a lit window th
 
 ## Voice
 
-**Don't lean on it.** Browser voices on old iPads are poor. Until lines are recorded properly, every game must make complete sense in silence, and new games should have almost no speech.
+**Don't lean on it.** Every game must make complete sense in silence, and new games should have almost no speech.
 
 Short, warm British English, present tense, under eight words where possible: "Shall we hang one up?"
 
-- v1 uses the browser's speech with a UK voice that runs **on the device** only. With none available, it stays silent and the visual demonstrations carry the game.
-- Every line has a stable id in one catalogue, so recordings can replace it without touching a game. Each game keeps its lines in its own `lines.ts`, and `defineLines` adds them to the catalogue.
-- **Planned:** each line generated once with a good voice and shipped as an audio file. The site itself never calls a voice service.
+- Every line is an audio file, `src/voice/<line id>.mp3`. If one can't be played, the visual demonstrations carry the game. The browser's own speech is never used.
+- Every line has a stable id in one catalogue. A test fails if a line has no recording. Each game keeps its lines in its own `lines.ts`, and `defineLines` adds them to the catalogue.
+- **The voice:** ElevenLabs' "Beth" (`8N2ng9i2uiUWqstgmWlH`), model `eleven_v4`, with `[warmly]`, or `[happy]` for a success and `[softly]` for bedtime. Generate several lines at once with `[long pause]` between them, cut them apart, trim the silence and level them alike (about -15 dBFS while speaking, mono, 64 kbps). Changing a line's words means recording it again. The site itself never calls a voice service.
 
 ## Privacy
 

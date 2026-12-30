@@ -4,7 +4,6 @@ import { babyName, childName, LONGEST_NAME, parseName, useChildName } from '../c
 import { wakeUp } from '../core/playtime.ts'
 import { changeSettings, PLAYTIME_CHOICES, useSettings } from '../core/settings.ts'
 import { startAfresh, useStore, type Store } from '../core/storage.ts'
-import { availableVoice } from '../core/voice.ts'
 import { GAMES } from './registry.ts'
 import { makeSum } from './sum.ts'
 
@@ -152,7 +151,6 @@ function SumGate({ onPass, onLeave }: { onPass(): void; onLeave(): void }) {
 
 function Panel({ asleep, onLeave }: { asleep: boolean; onLeave(): void }) {
   const { sound, voice, playtime } = useSettings()
-  const [hasVoice] = useState(() => availableVoice() !== null)
   return (
     <div>
       <h1>For grown-ups</h1>
@@ -184,7 +182,7 @@ function Panel({ asleep, onLeave }: { asleep: boolean; onLeave(): void }) {
         <Switch on={voice} onChange={(on) => changeSettings({ voice: on })}>
           Pip’s voice
         </Switch>
-        {!hasVoice && <p className="note">This device has no UK voice installed, so Pip stays quiet and shows the moves instead.</p>}
+        <p className="note">Voice by elevenlabs.io.</p>
       </section>
       <section>
         <h2 id="playtime">Playtime</h2>

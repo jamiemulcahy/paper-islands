@@ -252,7 +252,7 @@ test('works upright, on a phone, muted, with reduced motion, no voice and no sto
   await watch(page)
   await page.addInitScript(() => {
     Object.defineProperty(window, 'localStorage', { get: () => { throw new DOMException('blocked', 'SecurityError') } })
-    Object.defineProperty(window, 'speechSynthesis', { value: undefined })
+    Object.defineProperty(window, 'AudioContext', { value: undefined })
   })
   await page.goto('/#/play/bumpity-hills')
   await button(page, 'Turn sound off').click()

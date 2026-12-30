@@ -1,5 +1,4 @@
 import { wakeAudio } from './audio.ts'
-import { wakeVoice } from './voice.ts'
 
 /** Stops the page behaving like a page: no scroll, bounce, zoom, callout or right-click menu. Called once by the app. */
 export function settlePage(): void {
@@ -23,10 +22,7 @@ export function settlePage(): void {
   for (const type of ['pointerdown', 'pointerup', 'touchend', 'keydown']) {
     document.addEventListener(
       type,
-      () => {
-        wakeAudio()
-        if (type !== 'pointerdown') wakeVoice()
-      },
+      wakeAudio,
       { capture: true, passive: true },
     )
   }

@@ -103,7 +103,7 @@ test('works upright, on a phone, with reduced motion, no voice and no storage', 
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.addInitScript(() => {
     Object.defineProperty(window, 'localStorage', { get: () => { throw new DOMException('blocked', 'SecurityError') } })
-    Object.defineProperty(window, 'speechSynthesis', { value: undefined })
+    Object.defineProperty(window, 'AudioContext', { value: undefined })
   })
   await page.goto('/#/world/baby-house')
   await expect(babies(page)).toHaveCount(6)
