@@ -264,7 +264,10 @@ test('works upright, on a phone, muted, with reduced motion, no voice and no sto
   for (const size of [{ width: 768, height: 1024 }, { width: 390, height: 844 }, { width: 844, height: 390 }, { width: 1280, height: 800 }]) {
     await page.setViewportSize(size)
     // The pads move with the screen, and still work.
-    await expect.poll(async () => (await pads(page)).jump.x).toBeGreaterThan(size.width - 140)
+    await expect.poll(async () => {
+      const { jump } = await pads(page)
+      return jump.x > size.width - 140 && jump.x < size.width // Both sides: the old place is off a screen that has shrunk.
+    }).toBe(true)
     const { left, right } = await pads(page)
     for (const [pad, way] of [[right, 1], [left, -1]] as const) {
       await page.mouse.move(pad.x, pad.y)
