@@ -2,7 +2,7 @@
 
 Small cut-paper games for young children, in the browser: **https://jamiemulcahy.github.io/paper-islands/**
 
-Sail to an island and play. There's a snowy **Christmas Village** with four quiet games, **Acorn Wood**, a gentle running, jumping and gliding adventure with Hazel the squirrel, and **The Baby House**, with a baby to dress, feed, bath, change, play with, tidy up after and put to bed.
+Sail to an island and play. There's a snowy **Christmas Village** with four quiet games, **Acorn Wood**, a gentle running, jumping and gliding adventure with Hazel the squirrel, **The Baby House**, with a baby to dress, feed, bath, change, play with, tidy up after and put to bed, and **Bumpity Hills**, with silly car races through a farm, a beach, a land of cakes and the moon.
 
 - No reading needed. No scores, timers on show, adverts, accounts or tracking.
 - Works on tablets as old as iPadOS 14, and in current browsers. On an iPad, use Share > Add to Home Screen to open it like an app.

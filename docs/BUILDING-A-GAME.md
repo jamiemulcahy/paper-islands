@@ -36,7 +36,7 @@ src/worlds/<id>/
 ```
 
 - **A hub** has `Home.tsx`, and its games say `world: '<id>'` in their meta. Christmas is the example: use `useBedtime`, `<StartButton />` and `<GrownUps besideButton />` as it does. (`building` is only for Christmas, and `world` defaults to it.)
-- **A single game** has `game: '<game id>'` in the world's meta, and that game says `world: '<id>'`. It opens straight into the game, and home leads back to the start page. Acorn Wood is the example.
+- **A single game** has `game: '<game id>'` in the world's meta, and that game says `world: '<id>'`. It opens straight into the game, and home leads back to the start page. Acorn Wood and Bumpity Hills are the examples.
 - `order` decides its turn on the start page. Take the next number up, so the islands she knows keep their order.
 - The world appears once it has a picture and a game to play. Until then it isn't there at all.
 - **The picture** stands on 0,0 at the waterline: up to 640 wide, 500 above and 40 below. It is given `asleep`: put the day's lamps out and leave one warm window. Moonlight is added for you. Give it one strong silhouette and somewhere that looks fun to go. The page adds the ripple, the spring when it's touched, and `weather`.
@@ -144,6 +144,17 @@ What made Trim the Tree work, after looking at it:
 - Snow hugs the roof edge and hangs in uneven lobes. Straight streaks or big blobs look cheap.
 - `Halo` is a soft pool of light, and the only gradient allowed (many small lights can share a `LightFill`). Give it a flat `ry` to lay light on a floor. Thin honey over blue goes grey: use `solid` there. Don't animate its size.
 - For night, pass a light, not a shade: `MOONLIGHT` outdoors, a dark warm mix indoors. Mark your own lamps `data-night="lit"`. `night` reads colours from `fill`, `stroke` and `stop-color` attributes, so don't set those in CSS. `dim` still works, but greys cream paper.
+
+## A game that moves along
+
+Acorn Wood and Bumpity Hills scroll, so they draw on one canvas instead of in SVG. What they share:
+
+- `art/sheets.ts`: drawings as plain data (`paper`, `flat`, `line`, `light`, `placed`). `<PaperArt art>` shows the same drawing in SVG, for a map or a keepsake.
+- `core/bitmaps.ts` paints each drawing once, shadows and all, so a frame only copies pictures.
+- `core/moving.tsx`: `PressHand` points at a pad, `Choices` is the two cards at the end, `Out` is the way home.
+- `core/synth.ts`: `tone`, `brush` and `together` make sounds, and `addSounds` adds them to the shared, capped player.
+- The rules live in `sim/`, step at a fixed rate and know nothing of the screen, so a test can play a whole level in a moment.
+- iPadOS may throw a canvas's pictures away while the app is in the background: draw them all again on return.
 
 ## A room in the Baby House
 
