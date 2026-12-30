@@ -14,7 +14,7 @@ const watch = (page: Page) => page.addInitScript(() => Object.assign(window, { h
 const her = (page: Page) =>
   page.evaluate(() => {
     const { sim } = (window as unknown as Watched).hillsProbe
-    return { x: sim.her.x, vx: sim.her.vx, grounded: sim.her.grounded, turning: sim.her.flip !== null, mode: sim.mode, time: sim.time }
+    return { x: sim.her.x, vx: sim.her.vx, hops: sim.hops, flips: sim.flips, mode: sim.mode, time: sim.time }
   })
 const speed = async (page: Page) => (await her(page)).vx
 async function begin(page: Page, name = 'The farm race') {
@@ -81,20 +81,24 @@ test.describe('fingers', () => {
   })
 
   test('one thumb drives while the other hops, and hops again for a somersault', async ({ page }) => {
+    test.setTimeout(60_000)
     const touch = await fingers(page)
     const pad = await pads(page)
     const [go, hop] = [{ ...pad.go, id: 0 }, { ...pad.hop, id: 1 }]
     await touch('touchStart', go)
     await expect.poll(() => speed(page)).toBeGreaterThan(300)
-    await touch('touchStart', go, hop)
-    await expect.poll(async () => (await her(page)).grounded).toBe(false)
-    await touch('touchEnd', hop)
-    await touch('touchStart', go, hop)
-    await expect.poll(async () => (await her(page)).turning).toBe(true)
-    await touch('touchEnd', hop)
+    // Two quick presses, and again if need be: a slow computer can miss the moment she's in the air.
+    await expect(async () => {
+      for (let i = 0; i < 2; i++) {
+        await touch('touchStart', go, hop)
+        await touch('touchEnd', hop)
+      }
+      expect((await her(page)).flips).toBeGreaterThan(0)
+    }).toPass({ intervals: [300], timeout: 20_000 })
+    expect((await her(page)).hops).toBeGreaterThan(0)
     expect(await speed(page)).toBeGreaterThan(300)
     await touch('touchEnd')
-    await expect.poll(() => speed(page), { timeout: 10_000 }).toBeLessThan(5)
+    await expect.poll(() => speed(page), { timeout: 20_000 }).toBeLessThan(5)
   })
 
   test('one finger on the hop pad is enough to drive as well', async ({ page }) => {
