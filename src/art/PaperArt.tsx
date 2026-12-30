@@ -1,9 +1,9 @@
 import { memo } from 'react'
-import { mix, shade } from '../../../art/palette.ts'
-import { Halo } from '../../../art/scenery.tsx'
+import { mix, shade } from './palette.ts'
+import { Halo } from './scenery.tsx'
 import type { Art } from './sheets.ts'
 
-/** The same cut paper as the moving wood, as SVG. For still scenes. */
+/** The same cut paper as a moving canvas scene, as SVG. For still scenes. */
 export const PaperArt = memo(function PaperArt({ art }: { art: Art }) {
   return art.map((sheet, i) => {
     const { m, lift, d } = sheet

@@ -34,6 +34,9 @@ const REACH_FEATHERS = 'M10 18C36 32 66 32 98 23Q108 21 114 27Q121 31 116 36Q109
 const TAIL = cut([[-56, -74], [-132, -62], [-140, -36], [-58, -34]], 4, 0.05)
 const FOOT = 'M-3 -26 L3 -26 L3 -5 L15 1 L13 5 L1 1 L-11 5 L-13 1 L-3 -5Z'
 
+/** The same shapes for a game that draws Pip on a canvas. */
+export const PIP = { BODY, BELLY, COLLAR, BREAST, WING, FEATHERS, TAIL, FOOT, brown, brownDark, breast } as const
+
 /**
  * The guide in every game: a small round robin who watches, tilts, points and hops. Never sad, never in the way.
  * For Pip as a guide who repeats the instruction when tapped, use <Guide> from core.

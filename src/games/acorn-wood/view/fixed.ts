@@ -1,12 +1,12 @@
 /** Everything in a path that never moves, from back to front, ready to be drawn into tiles. */
-import { blob, random } from '../../../art/cut.ts'
+import { blob, random, scallop } from '../../../art/cut.ts'
 import { mix } from '../../../art/palette.ts'
 import { gapArt, hollowArt, pieceArt } from '../art/ground.ts'
 import { MOODS } from '../art/moods.ts'
-import { flat, line, paper, placed, type Art } from '../art/sheets.ts'
-import { bush, fern, grass, litter, reeds, root, scallop, sign, stoneInEarth, tree } from '../art/wood.ts'
+import { flat, line, paper, placed, type Art } from '../../../art/sheets.ts'
+import { bush, fern, grass, litter, reeds, root, sign, stoneInEarth, tree } from '../art/wood.ts'
 import { topAt, type Path, type Piece } from '../sim/trail.ts'
-import { fixedArt, type Box, type Fixed } from './bitmaps.ts'
+import { fixedArt, type Box, type Fixed } from '../../../core/bitmaps.ts'
 
 /** Grass and ferns in front of her feet: [picture, x, y]. */
 export type Front = readonly [string, number, number]

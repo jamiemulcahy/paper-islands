@@ -93,6 +93,7 @@ The site is a set of worlds. It opens on a **start page** where she picks one; e
 | **Christmas Village** (`christmas`) | The snowy hub and its four quiet games | built |
 | **Acorn Wood** (`acorn-wood`) | A running and jumping adventure with Hazel the squirrel | built |
 | **The Baby House** (`baby-house`) | A doll's house with a baby to look after, and a game in every room | built |
+| **Bumpity Hills** (`bumpity-hills`) | Silly car races with friends, in four very different places | built |
 
 - **The start page is an invitation to set off, not a menu.** Each world is a paper island in a sea at sundown, with its own weather. She touches one: it springs up, and Pip sails there in a boat with her name on the sail (a star until a grown-up types one). Touch the sea and a fish leaps. It says nothing aloud and needs no words or sound: the first time, Pip's hand shows the touch.
 - It is livelier than the village: a rocking boat and a few falling flakes and leaves. With reduced motion all of that is still, and a touched world opens at once.
@@ -143,6 +144,30 @@ A doll's house with its front off. There's a baby in the garden, and a game in e
 - **Always covered:** by clothes, a nappy, a cloth, bubbles or a towel.
 - Things happen in the same order every time, as they do at home, so she soon knows what comes next. Order is shown by what's there to touch: there's no list and nothing counts her steps.
 
+### Bumpity Hills
+
+Racing with everything that makes a race fun for a young child (setting off together, bumps, jumps, mud, friends alongside, a big finish) and without the part that stings.
+
+**Nutmeg** is a ginger kitten in goggles. She picks one of six cars, touches it again to paint it, and drives from left to right with three friends: a hare in a carrot, a tortoise in a log and a duck in a bath.
+
+| Race | What's there |
+|---|---|
+| **Farm** | Mud, hay bales, balloons and a car wash to drive through |
+| **Beach** | Sandcastles, ramps, bubbles and a splash through the sea |
+| **Cakes** | Cakes, doughnuts and a chocolate puddle |
+| **Moon** | The same car, but every hop goes high and slow |
+
+- **Everyone wins.** No places, numbers, clocks or podium, and nobody says who was first. The ending is the same size whatever the order. The last stretch is honestly run, so she can be first, and see it for herself.
+- **Friends stay near.** They wait for her and are never far ahead. The hare naps by the road, as hares do, and wakes when she toots. How briskly they drive the last stretch adapts silently.
+- **Nobody sets off until she does.** There's no countdown to be ready for.
+- **Nothing stops the car.** Blocks tumble, puddles splash, and a hill is never too steep. Mud makes the car muddier, which is the point of mud.
+- **Controls:** the left half of the screen goes, the right half hops, and each has a big pad. Holding either keeps the car going, so one thumb is enough. A second hop in the air is a somersault, which always lands. Right arrow and space on a laptop.
+- **Everything answers:** a car toots, an animal by the road hops and calls, and a flower grows where she touches the grass on the map.
+- **What she keeps** is Pip's photo of the finish, with her car, its mud and her friends. The latest from each race is pinned up on the map.
+- **Each race takes about a minute and a half**, and longer if she dawdles.
+
+**Where earlier rules bend for this world only:** as in Acorn Wood (more than one finger at a time, holding a pad down, movement during play), and a race is shorter than the usual 2 to 5 minutes.
+
 ## The Christmas set
 
 The hub is a snowy village at dusk. Each game is a building with a lit window that shows what's inside.
@@ -165,7 +190,7 @@ The hub is a snowy village at dusk. Each game is a building with a lit window th
 
 ### Considered and dropped
 
-- **Catching falling presents, races, whack-a-mole:** speed and reaction are the opposite of calm.
+- **Catching falling presents, races, whack-a-mole:** in the Christmas Village, speed and reaction are the opposite of calm. Bumpity Hills has races, but nothing in them depends on being quick.
 - **Digital advent calendar:** the hook is the daily return.
 - **Sticker book rewards:** turns play into payment.
 - **Endless colouring in:** paper does it better.
