@@ -46,6 +46,7 @@ export class Controls {
   private keys = new Set<PadName>()
   /** Pressed since last asked, so even the quickest tap counts. */
   private tapped = new Set<PadName>()
+  private hopping = false
   /** Something in the picture was touched: return true and it isn't a press on a pad as well. */
   onTouch: (x: number, y: number) => boolean = () => false
   /** Called on every fresh press. */
@@ -61,8 +62,10 @@ export class Controls {
       if (event.isPrimary) this.clear(false)
       const box = root.getBoundingClientRect()
       const [x, y] = [event.clientX - box.left, event.clientY - box.top]
-      if (this.onTouch(x, y)) return
       const pad = padAt(this.layout, x)
+      // On the pad itself it's always a press, whoever is driving past behind it.
+      const { [pad]: middle, r } = this.layout
+      if (Math.hypot(x - middle.x, y - middle.y) > r && this.onTouch(x, y)) return
       this.fingers.set(event.pointerId, pad)
       press(pad)
     }
@@ -121,8 +124,12 @@ export class Controls {
   /** What's pressed now, or was for a moment since this was last asked. */
   read(): Held {
     const on = (pad: PadName) => this.tapped.has(pad) || this.keys.has(pad) || [...this.fingers.values()].includes(pad)
-    const held = { go: on('go'), hop: on('hop') }
+    // Let go and pressed again since last asked: that's a new hop, so there has to be a gap for it to be seen.
+    const again = this.hopping && this.tapped.has('hop')
+    const held = { go: on('go') || again, hop: on('hop') && !again }
     this.tapped.clear()
+    if (again) this.tapped.add('hop')
+    this.hopping = held.hop
     return held
   }
 }
