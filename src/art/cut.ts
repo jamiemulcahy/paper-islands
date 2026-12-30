@@ -118,3 +118,20 @@ export function fringe(
   }
   return d + `Q${n(topHalf + (bottomHalf - topHalf) * 0.34)} ${n(top + height * 0.62)} ${n(topHalf)} ${n(top)}Q0 ${n(top - Math.min(14, topHalf * 1.6))} ${n(-topHalf)} ${n(top)}Z`
 }
+
+/** A cloud of leaves: an oval with an uneven scalloped edge. */
+export function scallop(cx: number, cy: number, rx: number, ry: number, lobes: number, seed = 1): string {
+  const next = random(seed)
+  const at = Array.from({ length: lobes }, (_, i): XY => {
+    const angle = ((i + (next() - 0.5) * 0.35) / lobes) * Math.PI * 2
+    const k = 0.93 + next() * 0.12
+    return [cx + Math.cos(angle) * rx * k, cy + Math.sin(angle) * ry * k]
+  })
+  let d = `M${n(at[0]?.[0] ?? 0)} ${n(at[0]?.[1] ?? 0)}`
+  at.forEach((from, i) => {
+    const to = at[(i + 1) % lobes] ?? from
+    const radius = Math.hypot(to[0] - from[0], to[1] - from[1]) * (0.52 + next() * 0.07)
+    d += `A${n(radius)} ${n(radius)} 0 0 1 ${n(to[0])} ${n(to[1])}`
+  })
+  return d + 'Z'
+}

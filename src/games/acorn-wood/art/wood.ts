@@ -1,26 +1,9 @@
 /** The wood itself: trees, plants and the small things in it. Everything stands on 0,0 unless it says otherwise. */
-import { blob, cut, disc, fringe, random, slab, type XY } from '../../../art/cut.ts'
+import { blob, cut, disc, fringe, random, scallop, slab } from '../../../art/cut.ts'
 import { mix, palette, shade } from '../../../art/palette.ts'
-import { flat, light, line, paper, placed, type Art } from './sheets.ts'
+import { flat, light, line, paper, placed, type Art } from '../../../art/sheets.ts'
 
 const r1 = (n: number) => Math.round(n * 10) / 10
-
-/** A cloud of leaves: an oval with an uneven scalloped edge. */
-export function scallop(cx: number, cy: number, rx: number, ry: number, lobes: number, seed = 1): string {
-  const next = random(seed)
-  const at = Array.from({ length: lobes }, (_, i): XY => {
-    const angle = ((i + (next() - 0.5) * 0.35) / lobes) * Math.PI * 2
-    const k = 0.93 + next() * 0.12
-    return [cx + Math.cos(angle) * rx * k, cy + Math.sin(angle) * ry * k]
-  })
-  let d = `M${r1(at[0]?.[0] ?? 0)} ${r1(at[0]?.[1] ?? 0)}`
-  at.forEach((from, i) => {
-    const to = at[(i + 1) % lobes] ?? from
-    const radius = Math.hypot(to[0] - from[0], to[1] - from[1]) * (0.52 + next() * 0.07)
-    d += `A${r1(radius)} ${r1(radius)} 0 0 1 ${r1(to[0])} ${r1(to[1])}`
-  })
-  return d + 'Z'
-}
 
 const SMALL_LEAF = 'M0 0Q8 -10 22 -8Q31 -5 38 2Q30 9 20 10Q8 10 0 0Z'
 

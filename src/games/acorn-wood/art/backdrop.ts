@@ -1,10 +1,10 @@
 /** The distance: a sky that stays put, and two bands of trees that slide by more slowly than she runs. */
-import { blob, disc, random, ridge, type XY } from '../../../art/cut.ts'
+import { blob, disc, random, ridge, scallop, type XY } from '../../../art/cut.ts'
 import { mix } from '../../../art/palette.ts'
 import type { Mood } from '../sim/trail.ts'
 import { MOODS } from './moods.ts'
-import { flat, light, paper, placed, type Art } from './sheets.ts'
-import { bush, scallop, tree } from './wood.ts'
+import { flat, light, paper, placed, type Art } from '../../../art/sheets.ts'
+import { bush, tree } from './wood.ts'
 
 /** Drawn for a view `w` by `h`, from its top left corner. */
 export function skyArt(mood: Mood, w: number, h: number): Art {

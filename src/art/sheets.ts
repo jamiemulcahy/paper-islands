@@ -1,8 +1,8 @@
 /**
- * Cut paper as plain data, so one drawing can be painted into a bitmap for the moving wood or shown as SVG on the map.
+ * Cut paper as plain data, so one drawing can be painted into a bitmap for a moving scene or shown as SVG in a still one.
  * It matches <Paper> from the shared art: stacked soft shadows to the lower right, a thin lit edge, flat colour.
  */
-import { mix, palette, shade } from '../../../art/palette.ts'
+import { mix, palette, shade } from './palette.ts'
 
 /** a b c d e f, as in canvas and SVG. */
 export type Matrix = readonly [number, number, number, number, number, number]

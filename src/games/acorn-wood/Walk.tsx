@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { useReducedMotion } from '../../core/index.ts'
+import { Choices, Out, PressHand } from '../../core/moving.tsx'
 import { Stage } from '../../core/stage.tsx'
-import { Hand } from './Hand.tsx'
-import { Ending, Out } from './Ending.tsx'
+import { lines } from './lines.ts'
 import { findGolden, growTree, keepWalk, type PathId } from './saved.ts'
 import { Sim, STEP } from './sim/sim.ts'
 import type { Path } from './sim/trail.ts'
@@ -213,8 +213,8 @@ export function Walk({ id, path, from, onHome, onAgain }: WalkProps) {
       {(hand || ended) && (
         <div style={{ pointerEvents: ended ? 'auto' : 'none' }}>
           <Stage>
-            {hand && !ended && <Hand at={hand} done={() => setHand(null)} />}
-            {ended && <Ending onAgain={onAgain} onHome={onHome} />}
+            {hand && !ended && <PressHand at={hand} done={() => setHand(null)} />}
+            {ended && <Choices goodbye={lines.goodbye} onAgain={onAgain} onHome={onHome} />}
           </Stage>
         </div>
       )}

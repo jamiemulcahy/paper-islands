@@ -1,7 +1,7 @@
 /** Hazel: a small red squirrel. Feet on 0,0, facing right, about 130 tall with her ears. */
 import { blob, disc, type XY } from '../../../art/cut.ts'
 import { mix, palette, shade } from '../../../art/palette.ts'
-import { flat, line, paper, placed, type Art } from './sheets.ts'
+import { flat, line, paper, placed, type Art } from '../../../art/sheets.ts'
 
 export const FUR = mix(mix('ginger', 'berry', 0.42), 'honey', 0.1)
 const FUR_DARK = mix(FUR, 'plum', 0.42)
