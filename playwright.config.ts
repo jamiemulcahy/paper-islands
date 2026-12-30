@@ -13,6 +13,8 @@ export default defineConfig({
   use: {
     baseURL: `http://127.0.0.1:${port}`,
     channel: 'chrome',
+    // It would answer before the tests' stand-in for the site. offline.spec.ts turns it on.
+    serviceWorkers: 'block',
     viewport: { width: 1024, height: 768 },
     trace: 'retain-on-failure',
   },
