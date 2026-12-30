@@ -4,7 +4,7 @@ import { mix, palette, shade } from '../../../art/palette.ts'
 import { Paper } from '../../../art/Paper.tsx'
 import { Halo } from '../../../art/scenery.tsx'
 import { Outlook, PAINTS, Room, Rug } from '../../../worlds/baby-house/shared/Room.tsx'
-import { Ball, Book, Cuddly, Duck, Sock, starAt } from '../../../worlds/baby-house/shared/props.tsx'
+import { Ball, Book, Cuddly, Duck, Fly, Sock, starAt } from '../../../worlds/baby-house/shared/props.tsx'
 import { both } from '../../../worlds/baby-house/shared/clothes.tsx'
 import type { Teddy } from '../../../worlds/baby-house/shared/saved.ts'
 import type { SpotId } from '../logic.ts'
@@ -213,5 +213,14 @@ export function Story({ page }: { page: number }) {
       {/* A corner that asks to be turned. */}
       <Paper d="M278 174L278 104L206 170Z" fill={mix('haze', 'snow', 0.35)} lift={2} />
     </g>
+  )
+}
+
+/** The page she has just turned, swinging over from right to left about the middle of the book. */
+export function TurningPage() {
+  return (
+    <Fly ms={480} frames={[{ transform: 'scale(1, 1)', opacity: 1 }, { transform: 'scale(0.05, 1.04)', opacity: 1, offset: 0.5 }, { transform: 'scale(-1, 1)', opacity: 1, offset: 0.92 }, { transform: 'scale(-1, 1)', opacity: 0 }]}>
+      <Paper d={cut([[0, -166], [70, -176], [190, -178], [280, -172], [280, 176], [190, 170], [70, 170], [0, 180]], 3, 0.002)} fill={mix('snow', 'haze', 0.14)} lift={3} />
+    </Fly>
   )
 }

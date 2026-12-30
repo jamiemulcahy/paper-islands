@@ -2,11 +2,11 @@ import { useState } from 'react'
 import { disc } from '../../art/cut.ts'
 import { mix, palette } from '../../art/palette.ts'
 import { Halo } from '../../art/scenery.tsx'
-import { distance, Draggable, GameFrame, Guide, HintHand, playSound, Tap, useDrag, useHint, useStore, type Point } from '../../core/index.ts'
+import { burst, distance, Draggable, GameFrame, Guide, HintHand, playSound, Tap, useDrag, useHint, useStore, type Point } from '../../core/index.ts'
 import { Baby, NAPPIES } from '../../worlds/baby-house/shared/Baby.tsx'
 import { useAfter, useFeeling } from '../../worlds/baby-house/shared/feeling.ts'
 import { inside } from '../../worlds/baby-house/shared/marks.ts'
-import { Dollop, Flannel, Fly, Jolt, Thought, Whiff } from '../../worlds/baby-house/shared/props.tsx'
+import { Dollop, Flannel, Fly, Here, Jolt, Thought, Whiff } from '../../worlds/baby-house/shared/props.tsx'
 import { house, keep, lookOf } from '../../worlds/baby-house/shared/saved.ts'
 import { BABY, Bin, BIN, Bundle, ChangingRoom, FoldedNappy, Muslin, PowderPot, TabStrip, ToyPiece, TRAY } from './art/Changing.tsx'
 import { lines } from './lines.ts'
@@ -28,8 +28,9 @@ export default function BabyNappy() {
   const { step } = change
   const baby = useFeeling(step === 'done' ? 'happy' : step === 'toy' ? 'fuss' : step === 'open' ? 'sour' : 'calm')
 
-  const wiped = (next: Change) => {
+  const wiped = (next: Change, at: Point) => {
     setChange(next)
+    burst(at, { r: 74, tone: palette.snow })
     playSound('scrub')
     if (next.step === 'toy') return playSound('grumble')
     if (next.jam.length % 2 === 0) baby.feel('giggle', { ms: 900, sound: 'giggle', move: 'wriggle' })
@@ -42,7 +43,7 @@ export default function BabyNappy() {
       }
       if (id !== 'flannel' || !at) return
       const next = wipe(change, inside(at, BABY), 48)
-      if (next !== change) wiped(next)
+      if (next !== change) wiped(next, at)
     },
     onDrop(id, at) {
       if (id === 'bundle') {
@@ -54,7 +55,7 @@ export default function BabyNappy() {
       }
       if (id === 'flannel') {
         const next = wipe(change, inside(at, BABY), 88)
-        if (next !== change) wiped(next)
+        if (next !== change) wiped(next, at)
         return false
       }
       if (distance(at, CHEST) > 330) return false
@@ -87,6 +88,7 @@ export default function BabyNappy() {
     const next = tab(change, side)
     setChange(next)
     playSound('pop')
+    burst(tabAt(side), { r: 46 })
     if (step === 'open') baby.feel('surprise', { ms: 500 })
   }
   const doPuff = () => {
@@ -127,9 +129,11 @@ export default function BabyNappy() {
       }}
       endingAt={{ x: 1336, y: 400 }}
     >
+      <Here {...CHEST} on={drag.held !== null && step !== 'bin'} />
+      <Here {...BIN} r={250} on={drag.held !== null && step === 'bin'} />
       <Guide x={186} y={568} scale={0.9} hint={hint} facing={step === 'open' || step === 'bin' ? 'left' : 'right'} pose={step === 'done' ? 'happy' : drag.held ? 'look' : hint.phase === 'show' && step !== 'open' && step !== 'bin' ? 'point' : 'watch'} hops={step === 'done' ? 1 : 0} />
 
-      <Tap label="Baby" hit={{ x: BABY.x - 170, y: BABY.y - 510, width: 340, height: 330 }} onTap={() => baby.feel('giggle', { sound: 'giggle', move: 'wriggle' })}>
+      <Tap takes label="Baby" hit={{ x: BABY.x - 170, y: BABY.y - 510, width: 340, height: 330 }} onTap={() => baby.feel('giggle', { sound: 'giggle', move: 'wriggle' })}>
         <g transform={`translate(${BABY.x} ${BABY.y}) scale(${BABY.scale})`}>
           <Baby
             look={lookOf(saved)}
@@ -178,6 +182,7 @@ export default function BabyNappy() {
 
       <g transform={`translate(${BIN.x} ${BIN.y})`}>
         <Tap
+          takes
           label="Bin"
           hit={{ x: -110, y: -110, width: 220, height: 250 }}
           onTap={() => {

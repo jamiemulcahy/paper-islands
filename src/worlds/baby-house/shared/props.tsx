@@ -3,6 +3,7 @@ import { blob, cut, disc, random, slab, type XY } from '../../../art/cut.ts'
 import { mix, palette, shade } from '../../../art/palette.ts'
 import { Paper } from '../../../art/Paper.tsx'
 import { prefersReducedMotion } from '../../../core/motion.ts'
+import { Halo } from '../../../art/scenery.tsx'
 import { useJolt } from './Baby.tsx'
 import { both } from './clothes.tsx'
 import type { Teddy } from './saved.ts'
@@ -33,6 +34,15 @@ export function Jolt({ count, kind = 'hop', children }: { count: number; kind?: 
   }[kind]
   useJolt(element, count, frames, 480)
   return <g ref={element}>{children}</g>
+}
+
+/** A pool of light where the thing in her hand could go. It comes on as she picks it up, by a drag or a tap. Draw it behind that place. */
+export function Here({ x, y, r = 330, on }: { x: number; y: number; r?: number; on: boolean }) {
+  return (
+    <g className="fade" style={{ opacity: on ? 1 : 0 }} data-here={on || undefined}>
+      <Halo x={x} y={y} r={r} strength={2} />
+    </g>
+  )
 }
 
 const GONE: Keyframe[] = [{ opacity: 0 }, { opacity: 0 }]

@@ -3,10 +3,10 @@ import { Halo } from '../../art/scenery.tsx'
 import { distance, Draggable, GameFrame, Guide, HintHand, playNote, playSound, say, Tap, useDrag, useHint, useStore, type Point } from '../../core/index.ts'
 import { Baby } from '../../worlds/baby-house/shared/Baby.tsx'
 import { useAfter, useFeeling } from '../../worlds/baby-house/shared/feeling.ts'
-import { Cuddly, Jolt, Thought } from '../../worlds/baby-house/shared/props.tsx'
+import { Cuddly, Here, Jolt, Thought } from '../../worlds/baby-house/shared/props.tsx'
 import { house, keep, lookOf, TEDDIES } from '../../worlds/baby-house/shared/saved.ts'
 import type { Outfit } from '../../worlds/baby-house/shared/wardrobe.ts'
-import { BABY, BedBlanket, Bedroom, BoxFront, CotFront, Cover, Found, HIDING, HungBlanket, LAMP, LAMPLESS, LampStand, Mobile, MOBILE, PEG, Story, TEDDY } from './art/Bedroom.tsx'
+import { BABY, BedBlanket, Bedroom, BoxFront, CotFront, Cover, Found, HIDING, HungBlanket, LAMP, LAMPLESS, LampStand, Mobile, MOBILE, PEG, Story, TEDDY, TurningPage } from './art/Bedroom.tsx'
 import { lines } from './lines.ts'
 import { drowse, give, lightsOut, lookIn, PAGES, playNext, SPOTS, start, tuckIn, TUNE, turnPage, type Step } from './logic.ts'
 
@@ -21,6 +21,7 @@ let rounds = 0
 export default function BabyBed() {
   const saved = useStore(house)
   const [night, setNight] = useState(() => start(rounds))
+  const [clicks, setClicks] = useState(0)
   const [ended, setEnded] = useState(false)
   const { step, page, hiding, opened, notes } = night
   const teddy = TEDDIES[rounds % TEDDIES.length] ?? 'bunny'
@@ -88,8 +89,9 @@ export default function BabyBed() {
       }}
       endingAt={{ x: 1180, y: 660 }}
     >
+      <Here x={COT.x} y={COT.y - 80} r={370} on={drag.held !== null} />
       {/* What's behind the bars and under the blanket. */}
-      <Tap label="Baby" hit={{ x: BABY.x - 170, y: 380, width: 340, height: 330 }} onTap={() => (drowsy === 'sleep' ? playSound('coo') : baby.feel(drowsy === 'calm' ? 'giggle' : 'yawn', { sound: drowsy === 'calm' ? 'giggle' : 'yawn' }))}>
+      <Tap takes label="Baby" hit={{ x: BABY.x - 170, y: 380, width: 340, height: 330 }} onTap={() => (drowsy === 'sleep' ? playSound('coo') : baby.feel(drowsy === 'calm' ? 'giggle' : 'yawn', { sound: drowsy === 'calm' ? 'giggle' : 'yawn' }))}>
         <g transform={`translate(${BABY.x} ${BABY.y}) scale(${BABY.scale})`}>
           <Baby look={lookOf(saved)} outfit={PYJAMAS} mood={baby.mood} arms={wanting ? 'out' : hasTeddy ? 'down' : 'hold'} bounces={baby.bounces} wriggles={baby.wriggles} gaze={{ x: step === 'story' ? 1 : 0, y: 0.6 }} />
         </g>
@@ -132,10 +134,13 @@ export default function BabyBed() {
           hit={{ x: -100, y: -110, width: 200, height: 200 }}
           onTap={() => {
             playSound('tap')
+            setClicks((n) => n + 1)
             if (step === 'lamp') setNight(lightsOut(night))
           }}
         >
-          <LampStand on={!dark} />
+          <Jolt count={clicks} kind="wobble">
+            <LampStand on={!dark} />
+          </Jolt>
         </Tap>
       </g>
 
@@ -187,9 +192,10 @@ export default function BabyBed() {
       {step === 'story' && (
         <g transform="translate(1160 470)" className="arrive">
           <Tap label={page ? 'Turn the page' : 'Bedtime story'} hit={{ x: -300, y: -190, width: 600, height: 390 }} onTap={read}>
-            <g key={page} className="arrive">
+            <g key={page} className={page > 1 ? undefined : 'arrive'}>
               <Story page={page} />
             </g>
+            {page > 1 && <TurningPage key={`turn${page}`} />}
           </Tap>
           {page > 0 && glow(true, { x: 250, y: 140 }, 90)}
         </g>

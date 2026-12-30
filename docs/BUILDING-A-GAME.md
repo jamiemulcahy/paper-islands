@@ -117,7 +117,14 @@ Wrap still art in `memo`. Fill `BLEED` with the background, because an upright i
 - `inFront(pieces, drag.frontId)` sorts the last-touched piece to the end so it's drawn on top. It changes only after a piece has settled: while she holds one, `Draggable` hides it and draws a copy above everything. Never reorder or unmount a piece yourself while it may be held; old iOS can drop the touch. Render all pieces from one keyed list: a piece keeps its `id` as it moves from tray to scene, so it glides.
 - `arrive` fades in a piece that refills a tray.
 
-**`<Tap label onTap(at) hit? disabled?>`** is anything touched rather than dragged. It fires on touch-down. `hit` defaults to 160 × 160 around 0,0. Only one finger counts, so quick alternate taps work but chords don't. `anyFinger` lets several of them be pressed at once: for instruments only.
+**`<Tap label onTap(at) hit? disabled?>`** is anything touched rather than dragged. It fires on touch-down. `hit` defaults to 160 × 160 around 0,0. Say `takes` if pieces can be put down on it (the baby, a bin): otherwise tap-tap onto it puts the piece back instead. Only one finger counts, so quick alternate taps work but chords don't. `anyFinger` lets several of them be pressed at once: for instruments only.
+
+**Answering her** is mostly done for you: `Tap` dips, `Draggable` jumps, lands and rocks, and a touch on nothing leaves a ring. What's left is yours:
+- Light up where a held piece could go, from `drag.held`. In the Baby House that's `<Here x y on>`, drawn behind the place. If finding the place is the puzzle, light them all.
+- `rest="swing"` on a `Draggable` for something hung by its top.
+- `burst(at, { r, tone })` throws a few flecks of paper where something popped or came clean. An accepted drop already does.
+- `jolt(element, 'hop')` moves scenery once, when a `Tap` with nothing inside lies over it.
+- If she has to wait more than a second, something should be visibly happening.
 
 **`useHint(step, line?)`** speaks `line` and demonstrates once when `step` changes, then glows at 8 idle seconds, demonstrates at 16, and goes quiet. Use `hint.phase === 'glow'` to fade in a `<Halo>`. Pass null while things animate and at the end. `{ whenQuiet: ms }` waits for a pause in her playing before introducing the step. `{ insist: true }` shows it once whether or not she pauses: only for the way to the ending. If your game has no natural end, give it one (see "Ending" in the spec) and test it with someone who never stops. **`<HintHand hint from to? >`** is the paper hand: leave out `to` for a tap, and give it a copy of the piece as children. **`<Guide hint {...PipProps}>`** is Pip, who repeats the step when touched. Draw Pip through `Guide`, once.
 
