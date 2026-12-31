@@ -95,6 +95,7 @@ The site is a set of worlds. It opens on a **start page** where she picks one; e
 | **Acorn Wood** (`acorn-wood`) | A running and jumping adventure with Hazel the squirrel | built |
 | **The Baby House** (`baby-house`) | A doll's house with a baby to look after, and a game in every room | built |
 | **Bumpity Hills** (`bumpity-hills`) | Silly car races with friends, in four very different places | built |
+| **Dragon Skies** (`dragon-skies`) | Flying, gems and friendly fire with Toast the dragon | built |
 
 - **The start page is an invitation to set off, not a menu.** Each world is a paper island in a sea at sundown, with its own weather. She touches one: it springs up, and Pip sails there in a boat with her name on the sail (a star until a grown-up types one). Touch the sea and a fish leaps. It says nothing aloud (except, at bedtime, why everyone is asleep) and needs no words or sound: the first time, Pip's hand shows the touch.
 - It is livelier than the village: a rocking boat and a few falling flakes and leaves. With reduced motion all of that is still, and a touched world opens at once.
@@ -168,6 +169,32 @@ Racing with everything that makes a race fun for a young child (setting off toge
 - **Each race takes about a minute and a half**, and longer if she dawdles.
 
 **Where earlier rules bend for this world only:** as in Acorn Wood (more than one finger at a time, holding a pad down, movement during play), and a race is shorter than the usual 2 to 5 minutes.
+
+### Dragon Skies
+
+The joy of being a dragon: swooping about, and breathing fire on things that are the better for it.
+
+**Toast** is a small round dragon. Touched in the nest on the map, Toast puts on different colours. She flies from left to right by dusk, frost or moonlight, catches gems, and puffs at whatever looks as if it would like it.
+
+| Flight | What's there |
+|---|---|
+| **The lantern valley** | Paper lanterns on posts, corn that pops, mice with marshmallows |
+| **The frosty peaks** | Gems frozen in ice, clouds to fly through, penguins |
+| **Above the clouds** | Rockets that open into paper flowers, sky lanterns, owls |
+
+- **Fire is for lighting, toasting, popping and melting.** Nothing is ever hurt, frightened or burnt down, and there's nobody to fight. Everything it touches is delighted.
+- **The gems are for something.** At the end they fill the twelve panes of a great lantern, in the colours she caught, and she lights it with a puff. It's always full and always glows the same, however many she found: there's no count, and nothing says she missed any. Forks in the way offer two colours, so she can choose how hers will look.
+- **What she keeps** is that lantern. The latest from each flight stands by its picture on the map.
+- **Nothing gets in the way.** A white cloud leaves a fluffy hat, and a grey one means steam instead of flame for a moment, unless she warms it first and gets a rainbow. A ring sends her looping.
+- **Friends come too:** one waiting by a floppy balloon needs some hot air, then floats along beside her.
+- **Controls:** the left half of the screen flies up, the right half puffs, and each has a big pad. Letting go glides softly down on to running feet. Either pad keeps her going, so one thumb is enough, and leaving both alone is a rest: Toast sits down and waits. Up arrow and space on a laptop.
+- **Help is built in:** flame reaches further than it looks, and gems get easier to catch after a few go by.
+- **The ending always arrives.** If the great lantern isn't lit after about nine seconds, Toast sneezes.
+- **Each flight takes about two minutes**, and longer if she dawdles.
+
+**Where earlier rules bend for this world only:** as in Acorn Wood (more than one finger at a time, holding a pad down, movement during play).
+
+**Ours, not anybody else's.** Flying dragons and gems are free to use; other games' characters are not. Toast is never purple, and there are no dragonfly helpers, sheep to flame, stone dragons to free or portals.
 
 ## The Christmas set
 
