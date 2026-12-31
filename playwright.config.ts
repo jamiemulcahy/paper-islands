@@ -8,6 +8,8 @@ export default defineConfig({
   testDir: 'e2e',
   fullyParallel: true,
   workers: 4,
+  // Many tests play a whole game at its real speed: up to 30 seconds, the usual limit, on a busy machine.
+  timeout: 60_000,
   forbidOnly: !!process.env.CI,
   reporter: [['list']],
   use: {
