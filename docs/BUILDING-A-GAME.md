@@ -36,11 +36,11 @@ src/worlds/<id>/
 ```
 
 - **A hub** has `Home.tsx`, and its games say `world: '<id>'` in their meta. Christmas is the example: use `useBedtime`, `<StartButton />` and `<GrownUps besideButton />` as it does. (`building` is only for Christmas, and `world` defaults to it.)
-- **A single game** has `game: '<game id>'` in the world's meta, and that game says `world: '<id>'`. It opens straight into the game, and home leads back to the start page. Acorn Wood and Bumpity Hills are the examples.
+- **A single game** has `game: '<game id>'` in the world's meta, and that game says `world: '<id>'`. It opens straight into the game, and home leads back to the start page. Acorn Wood, Bumpity Hills and Dragon Skies are the examples.
 - `order` decides its turn on the start page. Take the next number up, so the islands she knows keep their order.
 - The world appears once it has a picture and a game to play. Until then it isn't there at all.
 - **The picture** stands on 0,0 at the waterline: up to 640 wide, 500 above and 40 below. It is given `asleep`: put the day's lamps out and leave one warm window. Moonlight is added for you. Give it one strong silhouette and somewhere that looks fun to go. The page adds the ripple, the spring when it's touched, and `weather`.
-- The start page has arrangements for one to four worlds, both ways up, in `src/app/start-layout.ts`. A fifth needs a new one; a test says so.
+- The start page has arrangements for one to five worlds, both ways up, in `src/app/start-layout.ts`. A sixth needs a new one; a test says so.
 - A game with its own frame instead of `GameFrame` leaves with `useGoHome()`.
 - A finished drawing that slides or springs as one piece can be a `<Cutout>` (`core/cutout.tsx`) in the stage's `cutouts`: it gets its own layer, so moving it is cheap.
 
@@ -154,10 +154,10 @@ What made Trim the Tree work, after looking at it:
 
 ## A game that moves along
 
-Acorn Wood and Bumpity Hills scroll, so they draw on one canvas instead of in SVG. What they share:
+Acorn Wood, Bumpity Hills and Dragon Skies scroll, so they draw on one canvas instead of in SVG. What they share:
 
 - `art/sheets.ts`: drawings as plain data (`paper`, `flat`, `line`, `light`, `placed`). `<PaperArt art>` shows the same drawing in SVG, for a map or a keepsake.
-- `core/bitmaps.ts` paints each drawing once, shadows and all, so a frame only copies pictures.
+- `core/bitmaps.ts` paints each drawing once, shadows and all, so a frame only copies pictures. It measures curves by their handles but only guesses at arcs, so draw a big arc with `C`, not `A`, or it spills on to its neighbours.
 - `core/moving.tsx`: `PressHand` points at a pad, `Choices` is the two cards at the end, `Out` is the way home.
 - `core/synth.ts`: `tone`, `brush` and `together` make sounds, and `addSounds` adds them to the shared, capped player.
 - The rules live in `sim/`, step at a fixed rate and know nothing of the screen, so a test can play a whole level in a moment.
