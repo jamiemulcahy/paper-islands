@@ -1,13 +1,12 @@
 name: Checks
-# Runs on every pull request, and again before every deploy (deploy.yml calls it).
+# Runs on every pull request, and only there: deploy.yml just builds and publishes what has passed.
 # The job names are required by the "Protect main" ruleset: rename them there too.
 on:
   pull_request:
-  workflow_call:
 permissions:
   contents: read
 concurrency:
-  group: checks-${{ github.event.pull_request.number || github.run_id }}
+  group: checks-${{ github.event.pull_request.number }}
   cancel-in-progress: true
 jobs:
   code:
@@ -27,13 +26,14 @@ jobs:
       - run: npm test
       - run: npm run build
   browser-shard:
-    name: Browser tests ${{ matrix.shard }}/3
+    name: Browser tests ${{ matrix.shard }}/${{ strategy.job-total }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3]
+        # To change how many there are, change only this list.
+        shard: [1, 2, 3, 4, 5, 6]
     steps:
       - uses: actions/checkout@v7
         with:
@@ -44,7 +44,7 @@ jobs:
           cache: npm
       - run: npm ci
       # Uses the Google Chrome that GitHub's runners come with.
-      - run: npm run test:e2e -- --shard=${{ matrix.shard }}/3
+      - run: npm run test:e2e -- --shard=${{ matrix.shard }}/${{ strategy.job-total }}
   browser:
     # One name to require, however many shards there are.
     name: Browser tests

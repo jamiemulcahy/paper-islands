@@ -18,7 +18,8 @@ export default defineConfig({
     // It would answer before the tests' stand-in for the site. offline.spec.ts turns it on.
     serviceWorkers: 'block',
     viewport: { width: 1024, height: 768 },
-    trace: 'retain-on-failure',
+    // Recording slows every test, and nothing keeps the recordings on GitHub.
+    trace: process.env.CI ? 'off' : 'retain-on-failure',
   },
   projects: [
     { name: 'mouse' },
