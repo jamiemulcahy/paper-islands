@@ -5,54 +5,92 @@ import { Paper } from '../art/Paper.tsx'
 import { Halo, Hill, Star } from '../art/scenery.tsx'
 import { BLEED } from '../core/geometry.ts'
 import { useChildName } from '../core/name.ts'
-import { PICTURE, type Layout } from './start-layout.ts'
+import { PICTURE, seaRows, type Layout, type SeaBand, type SeaRow } from './start-layout.ts'
 
 const LEFT = -1400
 const RIGHT = 3000
 const BOTTOM = 2500
 
+/** The moving sea repeats after this far, so it never runs out. */
+export const REPEAT = 800
+
+interface Reach {
+  left: number
+  right: number
+  bottom: number
+  repeats?: boolean
+}
+const WHOLE: Reach = { left: LEFT, right: RIGHT, bottom: BOTTOM }
+
 /** One torn strip of sea: shallow scoops that meet in small crests, as in a toy theatre. */
-function waveEdge(y: number, width: number, dip: number, seed: number): string {
+function waveEdge(y: number, width: number, dip: number, seed: number, { left, right, bottom, repeats }: Reach): string {
   const next = random(seed)
-  let x = LEFT - next() * width
-  let d = `M${Math.round(x)} ${BOTTOM}L${Math.round(x)} ${y}`
-  while (x < RIGHT) {
-    const w = width * (0.82 + next() * 0.36)
-    const rise = (next() - 0.5) * dip * 0.5
+  const scoop = () => ({ w: width * (0.82 + next() * 0.36), rise: (next() - 0.5) * dip * 0.5 })
+  let x = repeats ? left : left - next() * width
+  let d = `M${Math.round(x)} ${bottom}L${Math.round(x)} ${y}`
+  const add = (w: number, rise: number) => {
     // Leaning a little, so the crests look blown from the left.
     d += `C${Math.round(x + w * 0.2)} ${Math.round(y + dip)} ${Math.round(x + w * 0.7)} ${Math.round(y + dip * 1.25)} ${Math.round(x + w)} ${Math.round(y + rise)}`
     x += w
   }
-  return `${d}L${Math.round(x)} ${BOTTOM}Z`
+  if (repeats) {
+    const scoops = Array.from({ length: Math.round(REPEAT / width) }, scoop)
+    const fit = REPEAT / scoops.reduce((sum, { w }) => sum + w, 0)
+    while (x < right) for (const { w, rise } of scoops) add(w * fit, rise)
+  } else {
+    while (x < right) {
+      const { w, rise } = scoop()
+      add(w, rise)
+    }
+  }
+  return `${d}L${Math.round(x)} ${bottom}Z`
 }
 
-function Wave({ y, near, seed }: { y: number; near: number; seed: number }) {
-  const d = waveEdge(y, 70 + near * 130, 7 + near * 17, seed)
+function Wave({ y, near, seed, reach = WHOLE }: SeaRow & { reach?: Reach }) {
+  const edge = (bottom: number) => waveEdge(y, 70 + near * 130, 7 + near * 17, seed, { ...reach, bottom })
+  // What's underneath stops a little higher, or it shows as a hairline where a moving band meets the still sea.
+  const [d, under] = [edge(reach.bottom), edge(reach.bottom - 12)]
   const far = mix(mix('haze', 'moss', 0.4), 'honey', 0.16)
   const middle = mix('dusk', 'moss', 0.38)
   const fill = near < 0.45 ? mix(far, middle, near / 0.45) : mix(middle, mix('night', 'dusk', 0.3), (near - 0.45) / 0.55)
   const lift = 2 + near * 5
   return (
     <g>
-      <path d={d} fill={shade.shadow} opacity={0.07} transform={`translate(${lift * 0.6} ${-lift * 1.5})`} />
-      <path d={d} fill={shade.shadow} opacity={0.09} transform={`translate(${lift * 0.3} ${-lift * 0.7})`} />
-      <path d={d} fill={mix(fill, 'snow', 0.42)} />
+      <path d={under} fill={shade.shadow} opacity={0.07} transform={`translate(${lift * 0.6} ${-lift * 1.5})`} />
+      <path d={under} fill={shade.shadow} opacity={0.09} transform={`translate(${lift * 0.3} ${-lift * 0.7})`} />
+      <path d={under} fill={mix(fill, 'snow', 0.42)} />
       <path d={d} fill={fill} transform={`translate(0 ${3 + near * 3})`} />
     </g>
   )
 }
 
-/** Sundown over a paper sea. Drawn once, behind the islands and the boat. */
+/** Sundown over a paper sea. Drawn once, behind everything. */
 export const Sea = memo(function Sea({ layout: { horizon, sun } }: { layout: Layout }) {
-  const waves: ReactNode[] = []
-  for (let i = 0, y = horizon; y < 2400; i++, y += 26 + i * 5.5) {
-    waves.push(<Wave key={i} y={Math.round(y)} near={Math.min(1, (y - horizon) / 760)} seed={i + 3} />)
-  }
   return (
     <g>
       <Sky horizon={horizon} sun={sun} />
-      {waves}
+      {seaRows(horizon).map((row) => (
+        <Wave key={row.seed} {...row} />
+      ))}
       <Halo x={sun.x} y={horizon + 60} r={300} ry={70} tone={mix('snow', 'honey', 0.4)} strength={1} />
+    </g>
+  )
+})
+
+/** What a band's layer shows: the view, and one repeat more to slide through it. */
+export function bandBox({ rows, bottom }: SeaBand, { view }: Layout) {
+  const y = (rows[0]?.y ?? 0) - 12
+  return { x: view.left, y, width: view.right - view.left + REPEAT, height: bottom - y }
+}
+
+/** Some rows of the same sea, over the still ones, as one piece that slides. */
+export const MovingSea = memo(function MovingSea({ band, layout }: { band: SeaBand; layout: Layout }) {
+  const { x: left, width } = bandBox(band, layout)
+  return (
+    <g>
+      {band.rows.map((row, i) => (
+        <Wave key={row.seed} {...row} reach={{ left, right: left + width, bottom: (band.rows[i + 1]?.y ?? band.bottom - 50) + 50, repeats: true }} />
+      ))}
     </g>
   )
 })

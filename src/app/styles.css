@@ -145,6 +145,17 @@ html[data-standalone] body {
 .cutout > .layer {
   overflow: visible;
 }
+/* The start page's layers, kept to an order of their own: what's nearer is in front. */
+.bay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+}
+/* An island springs about its foot. */
+.island > .layer {
+  transform-origin: 50% 88.3%;
+}
 @keyframes bob {
   from {
     transform: translate3d(0, -1.2%, 0) rotate(-1.4deg);
