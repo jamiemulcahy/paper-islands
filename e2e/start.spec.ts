@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test'
-import { expect, pointings, saved, seed, test, timeUp } from './helpers.ts'
+import { atRest, expect, pointings, saved, seed, test, timeUp } from './helpers.ts'
 
 const christmas = (page: Page) => page.getByRole('button', { name: 'Christmas Village' })
 const cottage = (page: Page) => page.getByRole('button', { name: 'Trim the Tree' })
@@ -81,7 +81,7 @@ test('Pip shows her how once, and not when she comes back', async ({ page }) => 
 test('a fish leaps where she touches the sea, and nothing else happens', async ({ page, hand }) => {
   await page.goto('/')
   await christmas(page).waitFor()
-  await hand.tap({ x: 1500, y: 900 })
+  await hand.tap({ x: 1250, y: 960 })
   await expect(page.locator('[data-fish]')).toHaveCount(1)
   await expect(page.locator('[data-fish]')).toHaveCount(0)
   await expect(page).not.toHaveURL(/world/)
@@ -98,14 +98,104 @@ test('fish leap right down to the bottom edge, both ways up', async ({ page, han
   }
 })
 
+/** Who is where: the one in front, and how many are big enough to step on to. */
+async function bay(page: Page) {
+  await atRest(page)
+  const names = ['Christmas Village', 'Acorn Wood', 'The Baby House', 'Bumpity Hills', 'Dragon Skies']
+  const boxes = await Promise.all(names.map(async (name) => ({ name, width: (await page.getByRole('button', { name }).boundingBox())?.width ?? 0 })))
+  return boxes.sort((a, b) => b.width - a.width)[0]?.name
+}
+const far = { x: 900, y: 205 } // The Baby House, when the village is in front.
+
+test('a far island comes to the front at a touch, and opens at the next', async ({ page, hand }) => {
+  await page.goto('/')
+  expect(await bay(page)).toBe('Christmas Village')
+  await hand.tap(far)
+  await expect.poll(() => bay(page)).toBe('The Baby House')
+  await expect(page).not.toHaveURL(/world/)
+  await hand.tap({ x: 830, y: 700 })
+  await expect(page).toHaveURL(/#\/world\/baby-house$/)
+})
+
+test('she can’t wait: touching it again on its way goes straight there', async ({ page }) => {
+  await page.goto('/')
+  const house = page.getByRole('button', { name: 'The Baby House' })
+  await house.press('Enter')
+  await house.press('Enter')
+  await expect(page).toHaveURL(/#\/world\/baby-house$/)
+})
+
+test('a swipe sails round the bay either way and opens nothing, even when it starts on an island', async ({ page, hand }) => {
+  await page.goto('/')
+  await christmas(page).waitFor()
+  await hand.pickUp({ x: 900, y: 700 })
+  await hand.moveTo({ x: 900, y: 700 }, { x: 560, y: 720 })
+  await page.waitForTimeout(200) // Held still, so it isn't thrown.
+  await hand.letGo()
+  await expect.poll(() => bay(page)).toBe('Acorn Wood')
+  await hand.pickUp({ x: 500, y: 1000 })
+  await hand.moveTo({ x: 500, y: 1000 }, { x: 840, y: 1000 })
+  await page.waitForTimeout(200)
+  await hand.letGo()
+  await expect.poll(() => bay(page)).toBe('Christmas Village')
+  await page.waitForTimeout(1300)
+  await expect(page).not.toHaveURL(/world|play/)
+})
+
+test('the arrows go by one, keep going while held, and the keys do the same', async ({ page, hand }) => {
+  await page.goto('/')
+  await christmas(page).waitFor()
+  await hand.tap({ x: 1508, y: 830 })
+  await expect.poll(() => bay(page)).toBe('Acorn Wood')
+  await page.keyboard.press('ArrowLeft')
+  await page.keyboard.press('ArrowLeft')
+  await expect.poll(() => bay(page)).toBe('Dragon Skies')
+  await hand.pickUp({ x: 1508, y: 830 })
+  await page.waitForTimeout(1000) // On by one at once, and again at 400 and 800.
+  await hand.letGo()
+  await expect.poll(() => bay(page)).toBe('The Baby House')
+  await page.waitForTimeout(600)
+  expect(await bay(page)).toBe('The Baby House') // It stopped when she let go.
+})
+
+test('no island is always first: it moves on each time, and past the one she last visited', async ({ page }) => {
+  await page.goto('/')
+  expect(await bay(page)).toBe('Christmas Village')
+  await page.reload()
+  expect(await bay(page)).toBe('Acorn Wood')
+  await christmas(page).press('Enter')
+  await cottage(page).waitFor()
+  await page.getByRole('button', { name: 'All the worlds' }).click()
+  expect(await bay(page)).toBe('Acorn Wood')
+  await page.reload()
+  expect(await bay(page)).toBe('The Baby House')
+})
+
+test('left alone, the boat drifts on, but not while a finger rests on it, and never with reduced motion', async ({ page, hand }) => {
+  await page.goto('/')
+  await christmas(page).waitFor()
+  await page.waitForTimeout(3000)
+  await hand.pickUp({ x: 1250, y: 1000 })
+  await page.waitForTimeout(8000)
+  expect(await bay(page)).toBe('Christmas Village')
+  await hand.letGo()
+  await expect.poll(() => bay(page), { timeout: 20_000 }).toBe('Acorn Wood')
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await atRest(page)
+  const before = await bay(page)
+  await page.waitForTimeout(8500)
+  expect(await bay(page)).toBe(before)
+})
+
 test('a wrist resting on the sea does not stop her choosing an island', async ({ page, hand }) => {
   test.skip(!hand.touch, 'a mouse has one pointer')
   await page.goto('/')
   await christmas(page).waitFor()
-  await hand.touches('touchStart', { x: 1300, y: 1080, id: 0 })
-  const cdp = await page.context().newCDPSession(page)
-  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ ...hand.screen({ x: 1300, y: 1080 }), id: 0 }, { ...(await middleOf(page)), id: 1 }] })
-  await hand.touches('touchEnd')
+  const wrist = { x: 1300, y: 1080, id: 0 }
+  await hand.touches('touchStart', wrist)
+  const finger = { x: 850, y: 640, id: 1 }
+  await hand.touches('touchStart', wrist, finger)
+  await hand.touches('touchEnd', finger) // The wrist stays where it is.
   await expect(page).toHaveURL(/christmas/)
 })
 
@@ -123,7 +213,7 @@ test('works upright, on a phone, muted, with reduced motion, no voice and no sto
     await christmas(page).waitFor()
     // The picture is where the touch is.
     const { x, y } = await middleOf(page)
-    const islands = (await page.locator('.cutout').all()).slice(0, -1) // The boat is last.
+    const islands = await page.locator('.cutout.island').all()
     const drawn = await Promise.all(islands.map((island) => island.boundingBox()))
     expect(drawn.some((box) => box && x > box.x && x < box.x + box.width && y > box.y && y < box.y + box.height)).toBe(true)
     await touchIsland(page, hand.touch)
