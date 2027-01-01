@@ -94,6 +94,9 @@ export async function seed(page: Page, values: Record<string, unknown>) {
 
 export const saved = (page: Page, key: string) => page.evaluate((name) => JSON.parse(localStorage.getItem(`paper-islands:${name}`) ?? 'null') as unknown, key)
 
+/** The islands on the start page have stopped moving. */
+export const atRest = (page: Page) => expect(page.locator('.bay[data-sailing]')).toHaveCount(0)
+
 /** Twenty-one minutes played: over the default limit. */
 export const timeUp = () => ({ 'setting:playtime': { usedMs: 21 * 60_000, lastSeen: Date.now(), asleep: false } })
 

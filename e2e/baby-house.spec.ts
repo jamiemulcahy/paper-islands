@@ -9,6 +9,7 @@ const mine = { 'made:baby-house': { look: 2, outfit, photos: [outfit], nappy: 1,
 
 test('from the start page she chooses a baby, and every room is open', async ({ page, hand }) => {
   await page.goto('/')
+  await button(page, 'The Baby House').press('Enter') // One of the far ones: it sets off for the front.
   await button(page, 'The Baby House').press('Enter')
   await expect(babies(page)).toHaveCount(6)
   await expect(page.locator('.curtain[data-shut]')).toHaveCount(0)
@@ -64,6 +65,7 @@ test('Pip offers a room once, and not when she comes back', async ({ page }) => 
   await page.goto('/#/world/baby-house')
   await expect.poll(pointed, { timeout: 5000 }).toBe(1)
   await button(page, 'All the worlds').press('Enter')
+  await button(page, 'The Baby House').press('Enter') // One of the far ones: it sets off for the front.
   await button(page, 'The Baby House').press('Enter')
   await button(page, 'Bath Time').waitFor()
   const before = await pointed()

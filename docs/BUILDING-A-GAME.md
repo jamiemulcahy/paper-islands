@@ -37,10 +37,10 @@ src/worlds/<id>/
 
 - **A hub** has `Home.tsx`, and its games say `world: '<id>'` in their meta. Christmas is the example: use `useBedtime`, `<StartButton />` and `<GrownUps besideButton />` as it does. (`building` is only for Christmas, and `world` defaults to it.)
 - **A single game** has `game: '<game id>'` in the world's meta, and that game says `world: '<id>'`. It opens straight into the game, and home leads back to the start page. Acorn Wood, Bumpity Hills and Dragon Skies are the examples.
-- `order` decides its turn on the start page. Take the next number up, so the islands she knows keep their order.
+- `order` decides its place in the ring on the start page. Take the next number up, so the islands she knows keep their neighbours.
 - The world appears once it has a picture and a game to play. Until then it isn't there at all.
-- **The picture** stands on 0,0 at the waterline: up to 640 wide, 500 above and 40 below. It is given `asleep`: put the day's lamps out and leave one warm window. Moonlight is added for you. Give it one strong silhouette and somewhere that looks fun to go. The page adds the ripple, the spring when it's touched, and `weather`.
-- The start page has arrangements for one to five worlds, both ways up, in `src/app/start-layout.ts`. A sixth needs a new one; a test says so.
+- **The picture** stands on 0,0 at the waterline: up to 640 wide, 500 above and 40 below. It is given `asleep`: put the day's lamps out and leave one warm window. Moonlight is added for you. Give it one strong silhouette and somewhere that looks fun to go: most of the time it's seen along the horizon, at less than a third of its size in front. The page adds the ripple, the spring when it's touched, and `weather`.
+- The start page finds room for it by itself: the bay (`src/app/start-layout.ts`) holds four to twelve worlds, both ways up. Beyond twelve the far ones are too close together for a fingertip, and a test says so.
 - A game with its own frame instead of `GameFrame` leaves with `useGoHome()`.
 - A finished drawing that slides or springs as one piece can be a `<Cutout>` (`core/cutout.tsx`) in the stage's `cutouts`: it gets its own layer, so moving it is cheap.
 

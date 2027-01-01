@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test'
 import type { Sim } from '../src/games/bumpity-hills/sim/sim.ts'
-import { expect, pointings, saved, seed, test, timeUp } from './helpers.ts'
+import { atRest, expect, pointings, saved, seed, test, timeUp } from './helpers.ts'
 
 interface Probe {
   sim: Sim
@@ -48,6 +48,8 @@ test('from the start page through a whole race and all the way back', async ({ p
     await expect(button(page, name)).toBeEnabled()
     await (hand.touch ? button(page, name).tap() : button(page, name).click())
   }
+  await press('Bumpity Hills') // It's one of the far ones, so it comes to the front first.
+  await atRest(page)
   await press('Bumpity Hills')
   await expect(page).toHaveURL(/#\/play\/bumpity-hills$/)
   await press('The farm race')

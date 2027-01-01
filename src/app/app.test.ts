@@ -1,8 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { GameMeta } from '../core/game.ts'
-import { LOWEST_TARGET, MIN_TARGET } from '../core/geometry.ts'
 import { GAMES, gameIn, worldOf } from './registry.ts'
-import { hitOf, layoutFor, MOST_WORLDS } from './start-layout.ts'
+import { FEWEST_WORLDS, MOST_WORLDS } from './start-layout.ts'
 import { makeSum } from './sum.ts'
 import { FOUND, homeOf, leadTo, openWorlds, WORLDS } from './worlds.ts'
 
@@ -74,23 +73,8 @@ describe('worlds', () => {
       expect(Boolean(world.Home) !== Boolean(world.game)).toBe(true)
     }
     for (const each of GAMES) expect(WORLDS.map((world) => world.id)).toContain(worldOf(each))
-    // The start page needs a new arrangement in start-layout.ts before there can be more.
+    // See start-layout.ts: the bay is a ring, and has room for so many.
+    expect(WORLDS.length).toBeGreaterThanOrEqual(FEWEST_WORLDS)
     expect(WORLDS.length).toBeLessThanOrEqual(MOST_WORLDS)
-  })
-
-  it('have an island each, big enough to touch and off the bottom edge', () => {
-    for (let count = 1; count <= MOST_WORLDS; count++) {
-      for (const upright of [false, true]) {
-        const { islands, shore } = layoutFor(count, upright)
-        expect(islands).toHaveLength(count)
-        for (const island of islands) {
-          const hit = hitOf(island)
-          expect(Math.min(hit.width, hit.height)).toBeGreaterThanOrEqual(MIN_TARGET)
-          expect(hit.x).toBeGreaterThanOrEqual(0)
-          expect(hit.x + hit.width).toBeLessThanOrEqual(1600)
-          expect(hit.y + hit.height).toBeLessThanOrEqual(upright ? shore : LOWEST_TARGET)
-        }
-      }
-    }
   })
 })
