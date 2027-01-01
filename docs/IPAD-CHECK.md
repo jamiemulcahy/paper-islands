@@ -4,7 +4,7 @@ Ten minutes on a real iPad, before a child plays. The likeliest problems come fi
 
 **Before you start:** find the version in Settings > General > About. On the computer, run `npm run build && npm run preview -- --port 4173`. With both on the same Wi-Fi, open Safari on the iPad and go to `http://<the computer's address>:4173`.
 
-1. **It opens.** Load the page. *Good:* a sea at sundown appears within a few seconds, with an island for each world. Touch the snowy one: it springs up, Pip sails there smoothly, and the village opens with four houses.
+1. **It opens.** Load the page. *Good:* a sea at sundown appears within a few seconds, with three islands near by and the others along the horizon. Swipe left and right, and hold an arrow down: the islands and the sea slide by smoothly, the small ones stay crisp without sparkling, and the boat stops soon after you let go. Touch a small one: it comes to the front. Touch the snowy one when it's near: it springs up, Pip sails there smoothly, and the village opens with four houses.
 2. **Sound.** Turn the volume up and the mute switch off (some iPads have it only in Control Centre). Open Snowy Bells and tap a few bells. *Good:* every bell rings as you touch it, softly, with no crackle.
 3. **Dragging.** In Trim the Tree, slowly drag five decorations to the tree without lifting your finger. *Good:* each stays under your finger, never drops halfway, and stays where you let go.
 4. **Home Screen.** In Safari, tap Share, then Add to Home Screen. Open it from the new icon. *Good:* the picture icon, then the start page with no Safari bars.
